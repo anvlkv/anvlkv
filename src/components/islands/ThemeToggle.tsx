@@ -29,11 +29,11 @@ export default function ThemeToggle() {
     <button
       class="theme-toggle"
       type="button"
-      aria-label="Toggle color theme"
-      title="Toggle color theme"
+      aria-label={`Switch to ${theme() === 'dark' ? 'light' : 'dark'} theme`}
+      title={`Switch to ${theme() === 'dark' ? 'light' : 'dark'} theme`}
       onClick={() => apply(theme() === 'dark' ? 'light' : 'dark')}
     >
-      {theme() === 'dark' ? '☀️' : '🌙'}
+      {theme() === 'dark' ? 'Light' : 'Dark'}
     </button>
   );
 }

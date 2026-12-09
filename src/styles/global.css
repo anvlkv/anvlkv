@@ -5,11 +5,17 @@
   --bg: #ffffff;
   --surface: #f6f8fa;
   --text: #1f2328;
-  --muted: #656d76;
+  --muted: #57606a;
   --accent: #0a58ca;
-  --border: #d0d7de;
+  --border: #c6cfdb;
   --radius: 8px;
-  --maxw: 44rem;
+  --maxw: 48rem;
+  /* Glass needs a dark material for the shadow and the shaded rim. Light uses
+     a deep navy; dark switches to true black so the edge still reads. */
+  --glass-shadow: #0b1a33;
+  --glass-shade: #0b1a33;
+  /* One rhythm for the whole page: space, not rules, separates content. */
+  --gap-section: clamp(72px, 9vw, 120px);
 }
 
 [data-theme='light'] {
@@ -24,6 +30,8 @@
   --muted: #8b949e;
   --accent: #7fb2ff;
   --border: #30363d;
+  --glass-shadow: #000000;
+  --glass-shade: #000000;
 }
 
 /* Base -------------------------------------------------------------------- */
@@ -45,7 +53,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-  line-height: 1.6;
+  font-size: 1.0625rem;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -103,137 +112,312 @@ main,
   width: 100%;
   max-width: var(--maxw);
   margin: 0 auto;
-  padding-inline: 24px;
+  padding-inline: clamp(20px, 5vw, 40px);
 }
 
 .site-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding-block: 32px 12px;
+  padding-block: clamp(24px, 4vw, 40px) 0;
 }
 
+/* The name stays quiet: the identity line below is the page's one focal point. */
 .site-header h1 {
   margin: 0;
-  font-size: clamp(1.4rem, 1.15rem + 1.4vw, 1.9rem);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
 }
 
 .handle {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .theme-toggle {
   flex: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text);
+  margin: 2px 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
   cursor: pointer;
-  font-size: 1rem;
-  line-height: 1;
-  padding: 8px 10px;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+.theme-toggle:hover {
+  color: var(--text);
 }
 
 main {
-  padding-block: 8px 48px;
+  padding-block: 0 var(--gap-section);
+}
+
+/* Glass panes ------------------------------------------------------------- */
+/* Sections float over the shader as slabs of thick glass: the same perspective,
+   a suggested physical edge, and air inside. The surface stays mixed 34%
+   opaque so text keeps WCAG AA over the shader's worst stops (#d3e1ff in
+   light, #182644 in dark); the blur only softens what sits behind. Volume
+   comes from a layered drop shadow, and thickness from a lit top/left rim
+   against a shaded bottom/right one. */
+.card {
+  position: relative;
+  padding: clamp(24px, 4vw, 40px);
+  background: color-mix(in srgb, var(--surface) 34%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 16px;
+  box-shadow:
+    0 4px 12px -4px color-mix(in srgb, var(--glass-shadow) 18%, transparent),
+    0 24px 56px -20px color-mix(in srgb, var(--glass-shadow) 32%, transparent),
+    0 64px 120px -36px color-mix(in srgb, var(--glass-shadow) 48%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.12);
+  backdrop-filter: blur(16px) saturate(1.12);
+  /* Each pane owns its perspective so the lens change re-angles it gently. */
+  transform: perspective(1400px);
+  transform-origin: 50% 50%;
+  transition: transform 720ms cubic-bezier(0.19, 0.78, 0.22, 1);
+}
+
+/* Without backdrop blur the surface has to carry the pane itself. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card {
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+  }
 }
 
 /* Intro ------------------------------------------------------------------- */
+/* The hero owns the fold: a long pause above it, then the largest type
+   on the page, then air before anything else asks for attention. */
 .intro {
-  margin: 0 0 40px;
+  margin: clamp(48px, 9vh, 120px) 0 var(--gap-section);
 }
 
 .identity {
+  max-width: 22ch;
   margin: 0;
-  font-size: clamp(1.35rem, 1.05rem + 1.6vw, 1.9rem);
+  font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3.4rem);
   font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 .disclosure,
 .about {
-  margin: 12px 0 0;
+  max-width: 52ch;
+  margin: 32px 0 0;
   color: var(--muted);
 }
 
 .about {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 /* Lens switcher ----------------------------------------------------------- */
+/* A change of perspective, not a filter. Inline and quiet on smaller screens;
+   on desktop it lifts out of the flow into a floating left-gutter sidebar.
+   Spacing and one accent mark carry the state — no pills, no boxes. */
 .lens-switch {
   min-width: 0;
-  margin: 0 0 40px;
+  margin: 0 0 clamp(44px, 6vw, 72px);
   padding: 0;
   border: 0;
 }
 
 .lens-switch legend {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   padding: 0;
+  font-size: 0.72rem;
   font-weight: 700;
-}
-
-.lens-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 8px 8px 0;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  line-height: 1.3;
-}
-
-.lens-option:hover {
-  border-color: var(--accent);
-}
-
-.lens-option input {
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.lens-option:has(input:checked) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* CSS-only lens filter: one lens's copy visible at a time. */
-body:has(#lens-hiring:checked) .lens-copy:not([data-lens='hiring']) { display: none; }
-body:has(#lens-audio:checked) .lens-copy:not([data-lens='audio']) { display: none; }
-body:has(#lens-rust:checked) .lens-copy:not([data-lens='rust']) { display: none; }
-body:has(#lens-product:checked) .lens-copy:not([data-lens='product']) { display: none; }
-
-/* Directions -------------------------------------------------------------- */
-.direction {
-  margin: 0 0 40px;
-}
-
-.direction h2 {
-  margin: 0 0 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-  font-size: 1.15rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.summary {
-  margin: 0 0 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
+.lens-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 30px 6px 0;
+  padding: 4px 0 5px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1.3;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.lens-option:hover {
+  color: var(--text);
+}
+
+/* Visually hidden but still focusable and operable with the arrow keys. */
+.lens-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+
+.lens-option:has(input:checked) {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.lens-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* Desktop: float the switcher in the left gutter, vertically centered and out
+   of the document flow so the directions can begin right after the intro. Its
+   right edge sits 20px outside the centered column, and at 100px wide it fits
+   even the tight 1024px gutter without touching the content or the viewport. */
+@media (min-width: 1024px) {
+  .lens-switch {
+    position: fixed;
+    top: 50%;
+    left: clamp(24px, 4vw, 64px);
+    width: 100px;
+    margin: 0;
+    transform: translateY(-50%);
+    z-index: 2;
+  }
+
+  .lens-switch legend {
+    max-width: 100%;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .lens-option {
+    display: flex;
+    width: 100%;
+    margin: 0;
+    padding: 5px 0 5px 10px;
+    border-bottom: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+    font-size: 0.95rem;
+  }
+
+  .lens-option:has(input:checked) {
+    border-bottom-color: transparent;
+    border-left-color: var(--accent);
+  }
+
+  .lens-option:has(input:focus-visible) {
+    outline-offset: 2px;
+  }
+}
+
+/* CSS-only lens filter: one lens's copy visible at a time (hero + cards). */
+body:has(#lens-hiring:checked) [data-lens]:not([data-lens='hiring']) { display: none; }
+body:has(#lens-audio:checked) [data-lens]:not([data-lens='audio']) { display: none; }
+body:has(#lens-rust:checked) [data-lens]:not([data-lens='rust']) { display: none; }
+body:has(#lens-product:checked) [data-lens]:not([data-lens='product']) { display: none; }
+
+/* The perspective changes with the lens: each pane re-angles by a few degrees.
+   Every lens has its own corner — including the default — so the page always
+   sits slightly in space and shifts as you reframe it. */
+body:has(#lens-hiring:checked) .card {
+  transform: perspective(1400px) rotateX(-3.6deg) rotateY(-4deg);
+}
+body:has(#lens-audio:checked) .card {
+  transform: perspective(1400px) rotateX(4deg) rotateY(-3.6deg);
+}
+body:has(#lens-rust:checked) .card {
+  transform: perspective(1400px) rotateX(-3.6deg) rotateY(4deg);
+}
+body:has(#lens-product:checked) .card {
+  transform: perspective(1400px) rotateX(4deg) rotateY(3.6deg);
+}
+
+/* The switcher leans opposite the cards: a counter-angle that keeps the
+   gutter control on its own plane as the panes re-angle beneath it. */
+@media (min-width: 1024px) {
+  .lens-switch {
+    transition: transform 720ms cubic-bezier(0.19, 0.78, 0.22, 1);
+  }
+  body:has(#lens-hiring:checked) .lens-switch {
+    transform: translateY(-50%) perspective(1200px) rotateX(3.6deg) rotateY(4deg);
+  }
+  body:has(#lens-audio:checked) .lens-switch {
+    transform: translateY(-50%) perspective(1200px) rotateX(-4deg) rotateY(3.6deg);
+  }
+  body:has(#lens-rust:checked) .lens-switch {
+    transform: translateY(-50%) perspective(1200px) rotateX(3.6deg) rotateY(-4deg);
+  }
+  body:has(#lens-product:checked) .lens-switch {
+    transform: translateY(-50%) perspective(1200px) rotateX(-4deg) rotateY(-3.6deg);
+  }
+}
+
+/* The outgoing copy is removed by display:none, so a true crossfade is not
+   possible here; the incoming copy eases up into place instead, which reads as
+   a re-focus rather than a cut. Reduced-motion drops the animation globally. */
+@media (prefers-reduced-motion: no-preference) {
+  .card [data-lens] {
+    animation: lens-swap 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+}
+
+@keyframes lens-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Directions -------------------------------------------------------------- */
+.direction {
+  margin: 0 0 var(--gap-section);
+}
+
+.direction:last-child {
+  margin-bottom: 0;
+}
+
+.direction h2 {
+  margin: 0 0 clamp(16px, 2vw, 24px);
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+/* The card's key descriptive line: the one sentence that changes with the
+   lens, so it sits at full text color and reads a touch larger than body. */
+.summary {
+  max-width: 54ch;
+  margin: 0 0 20px;
+  color: var(--text);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
 .anchor-line {
-  margin: 0 0 14px;
+  margin: 0 0 20px;
 }
 
 .anchor {
@@ -241,44 +425,96 @@ body:has(#lens-product:checked) .lens-copy:not([data-lens='product']) { display:
 }
 
 .anchor-note {
-  margin-left: 8px;
+  margin-left: 10px;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.support {
+/* Provenance tag: a quiet, legible label beside a project name. Muted text
+   clears 4.9:1 on the lightest shader stop (#d3e1ff) and 4.9:1 on the darkest
+   (#182644); the whisper-thin chip only improves that wherever the shader
+   drifts, so the label stays readable in both themes. */
+.tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  vertical-align: 0.04em;
+}
+
+/* His own projects: one quiet column, air between rows. */
+.own {
   display: grid;
-  gap: 6px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.support li {
+.own li {
   font-size: 0.95rem;
+  line-height: 1.6;
 }
 
 .note {
-  margin-left: 6px;
+  margin-left: 8px;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.lens-copy {
-  margin: 16px 0 0;
-  padding-left: 12px;
-  border-left: 2px solid var(--accent);
+/* Upstream work is an aside, not a list of his: smaller, muted, one line.
+   Commas separate the linked repo names — no rule, no bullets. */
+.contributed {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 
+.contributed-label {
+  margin-right: 6px;
+}
+
+.contributed a + a::before {
+  content: ', ';
+}
+
+
 /* Footer ------------------------------------------------------------------ */
+/* No rule at all: the page's closing whitespace is the separator. */
 .site-footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-  padding-block: 24px 48px;
+  gap: 8px 28px;
+  padding-block: clamp(32px, 5vw, 56px) clamp(56px, 8vw, 96px);
   font-size: 0.9rem;
+  line-height: 1.6;
   color: var(--muted);
+}
+
+/* The manifesto nod: a quiet line, set apart by italics and a little air. */
+.tagline {
+  margin: 0;
+  font-style: italic;
+  letter-spacing: 0.012em;
+  color: var(--muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-inline-start: auto;
 }
 
 /* Motion ------------------------------------------------------------------ */
@@ -289,6 +525,20 @@ body:has(#lens-product:checked) .lens-copy:not([data-lens='product']) { display:
     animation: none !important;
     transition: none !important;
   }
+
+  /* The tilt is motion too: keep every pane flat. */
+  .card {
+    transform: none !important;
+  }
+}
+
+/* Transparency ------------------------------------------------------------ */
+@media (prefers-reduced-transparency: reduce) {
+  .card {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* Small screens ----------------------------------------------------------- */
@@ -296,21 +546,35 @@ body:has(#lens-product:checked) .lens-copy:not([data-lens='product']) { display:
   .site-header,
   main,
   .site-footer {
-    padding-inline: 16px;
+    padding-inline: 20px;
   }
 
   .site-header {
     flex-wrap: wrap;
-    padding-block: 24px 8px;
+    padding-block: 24px 0;
   }
 
-  .identity {
-    font-size: clamp(1.25rem, 1.05rem + 2vw, 1.5rem);
+  .intro {
+    margin-block-start: clamp(28px, 6vh, 64px);
   }
 
   .anchor-note,
   .note {
     display: block;
     margin-left: 0;
+    margin-top: 4px;
+  }
+
+  .own {
+    gap: 14px;
+  }
+
+  /* Keep the frame switcher a compact, wrapping row near the top. */
+  .lens-option {
+    margin-right: 20px;
+  }
+
+  .footer-links {
+    margin-inline-start: 0;
   }
 }
