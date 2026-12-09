@@ -1,0 +1,28 @@
+---
+import type { GithubProfile } from '../data/profile';
+
+interface Props {
+  profile: GithubProfile;
+}
+
+const { profile } = Astro.props;
+---
+<section class="profile-header">
+  <img
+    class="avatar"
+    src={profile.avatarUrl}
+    alt={`${profile.name} avatar`}
+    width="120"
+    height="120"
+  />
+  <div>
+    <h1 class="profile-name">{profile.name}</h1>
+    <p class="profile-login">@{profile.login}</p>
+    <p class="profile-bio">{profile.bio}</p>
+    <div class="profile-stats">
+      <span><strong>{profile.followers}</strong> followers</span>
+      <span><strong>{profile.following}</strong> following</span>
+      <span><strong>{profile.publicRepos}</strong> repositories</span>
+    </div>
+  </div>
+</section>

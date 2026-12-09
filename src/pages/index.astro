@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileHeader from '../components/ProfileHeader.astro';
+import ThemeToggle from '../components/islands/ThemeToggle.tsx';
+import ContributionGraph from '../components/islands/ContributionGraph.tsx';
+import RepoExplorer from '../components/islands/RepoExplorer.tsx';
+import { profile, contributions, repos } from '../data/profile';
+---
+<BaseLayout title={`${profile.name} · GitHub`} description={profile.bio}>
+  <header class="topbar">
+    <span class="brand">gh profile</span>
+    <ThemeToggle client:load />
+  </header>
+
+  <main>
+    <!-- Static, server-rendered markup. -->
+    <ProfileHeader profile={profile} />
+
+    <section aria-labelledby="contributions-heading">
+      <h2 id="contributions-heading">Contributions</h2>
+      <ContributionGraph days={contributions} client:visible />
+    </section>
+
+    <section aria-labelledby="repositories-heading">
+      <h2 id="repositories-heading">Repositories</h2>
+      <RepoExplorer repos={repos} client:visible />
+    </section>
+  </main>
+</BaseLayout>

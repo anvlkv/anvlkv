@@ -1,0 +1,190 @@
+:root {
+  --bg: #ffffff;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --text: #1f2328;
+  --muted: #656d76;
+  --accent: #0969da;
+  --radius: 8px;
+  --maxw: 900px;
+}
+
+[data-theme='dark'] {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #2f81f7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  font-weight: 700;
+}
+
+.theme-toggle {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 6px 10px;
+}
+
+main {
+  display: grid;
+  gap: 40px;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 24px;
+}
+section h2 {
+  margin: 0 0 16px;
+}
+
+/* Profile header (static) */
+.profile-header {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  flex: none;
+}
+.profile-name {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.profile-login {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.profile-bio {
+  margin: 0 0 12px;
+}
+.profile-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Contribution graph (island) */
+.contrib-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 12px);
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.contrib-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--surface);
+}
+.contrib-cell.lvl-0 { background: var(--surface); }
+.contrib-cell.lvl-1 { background: #9be9a8; }
+.contrib-cell.lvl-2 { background: #40c463; }
+.contrib-cell.lvl-3 { background: #30a14e; }
+.contrib-cell.lvl-4 { background: #216e39; }
+[data-theme='dark'] .contrib-cell.lvl-1 { background: #0e4429; }
+[data-theme='dark'] .contrib-cell.lvl-2 { background: #006d32; }
+[data-theme='dark'] .contrib-cell.lvl-3 { background: #26a641; }
+[data-theme='dark'] .contrib-cell.lvl-4 { background: #39d353; }
+.contrib-readout {
+  min-height: 1.5em;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Repository explorer (island) */
+.repo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.repo-controls input,
+.repo-controls select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 8px 10px;
+  font-size: 0.95rem;
+}
+.repo-controls input {
+  flex: 1 1 240px;
+}
+
+.repo-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.repo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.repo-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+.repo-card p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.repo-meta {
+  display: flex;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.empty {
+  color: var(--muted);
+}

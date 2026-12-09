@@ -1,0 +1,58 @@
+name: Deploy to GitHub Pages
+
+on:
+  # Deploy on every push to the main branch.
+  push:
+    branches: [main]
+  # Allow manual runs from the Actions tab.
+  workflow_dispatch:
+
+# Permissions required to publish to GitHub Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; don't cancel an in-progress deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Derive `site` and `base` from the repository so asset URLs are correct
+      # for both user pages (name.github.io) and project pages (/repo-name).
+      # These flow into astro.config.mjs via process.env.
+      - name: Configure site and base path
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          if [[ "$REPO_NAME" == *.github.io ]]; then
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          else
+            echo "BASE_PATH=/$REPO_NAME" >> "$GITHUB_ENV"
+          fi
+          echo "SITE=https://${GITHUB_REPOSITORY_OWNER}.github.io" >> "$GITHUB_ENV"
+
+      - name: Install, build, and upload
+        uses: withastro/action@v6
+        with:
+          # Astro 5 supports Node 20+; the action defaults to Node 24.
+          node-version: 24
+          # package-manager is auto-detected from package-lock.json (npm).
+          # path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
