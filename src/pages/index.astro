@@ -1,29 +1,63 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProfileHeader from '../components/ProfileHeader.astro';
 import ThemeToggle from '../components/islands/ThemeToggle.tsx';
-import ContributionGraph from '../components/islands/ContributionGraph.tsx';
-import RepoExplorer from '../components/islands/RepoExplorer.tsx';
-import { profile, contributions, repos } from '../data/profile';
+import BackgroundShader from '../components/islands/BackgroundShader.tsx';
+import { profile, lenses, directions } from '../data/profile';
 ---
-<BaseLayout title={`${profile.name} · GitHub`} description={profile.bio}>
-  <header class="topbar">
-    <span class="brand">gh profile</span>
+
+<BaseLayout title={`${profile.name} · ${profile.bio}`} description={profile.identity}>
+  <BackgroundShader client:load />
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div>
+      <h1>{profile.name}</h1>
+      <p class="handle">@{profile.login} · {profile.bio}</p>
+    </div>
     <ThemeToggle client:load />
   </header>
 
-  <main>
-    <!-- Static, server-rendered markup. -->
-    <ProfileHeader profile={profile} />
-
-    <section aria-labelledby="contributions-heading">
-      <h2 id="contributions-heading">Contributions</h2>
-      <ContributionGraph days={contributions} client:visible />
+  <main id="main">
+    <section class="intro" aria-labelledby="intro-heading">
+      <h2 id="intro-heading" class="identity">{profile.identity}</h2>
+      <p class="disclosure">{profile.disclosure}</p>
+      <p class="about">{profile.about}</p>
     </section>
 
-    <section aria-labelledby="repositories-heading">
-      <h2 id="repositories-heading">Repositories</h2>
-      <RepoExplorer repos={repos} client:visible />
-    </section>
+    <fieldset class="lens-switch">
+      <legend>Who's looking?</legend>
+      {lenses.map((lens) => (
+        <label class="lens-option">
+          <input type="radio" name="lens" id={`lens-${lens.id}`} value={lens.id} checked={lens.id === 'hiring'} />
+          <span>{lens.label}</span>
+        </label>
+      ))}
+    </fieldset>
+
+    {directions.map((d) => (
+      <section class="direction" aria-labelledby={`dir-${d.id}`}>
+        <h2 id={`dir-${d.id}`}>{d.title}</h2>
+        <p class="summary">{d.summary}</p>
+        <p class="anchor-line">
+          <a class="anchor" href={d.anchor.url}>{d.anchor.name}</a>
+          <span class="anchor-note">{d.anchor.note}</span>
+        </p>
+        <ul class="support">
+          {d.support.map((s) => (
+            <li><a href={s.url}>{s.name}</a> <span class="note">{s.note}</span></li>
+          ))}
+        </ul>
+        {lenses.map((lens) => (
+          <p class="lens-copy" data-lens={lens.id}>{d.lensCopy[lens.id]}</p>
+        ))}
+      </section>
+    ))}
   </main>
+
+  <footer class="site-footer">
+    {profile.links.map((l) => (
+      <a href={l.url}>{l.label}</a>
+    ))}
+  </footer>
 </BaseLayout>

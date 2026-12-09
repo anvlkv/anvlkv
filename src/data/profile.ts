@@ -1,123 +1,134 @@
-// Types + placeholder data for the profile page.
-// TODO: replace the sample data below with real values from the GitHub REST
-// API (https://api.github.com/users/:login, /:login/repos) or GraphQL.
+// Curated profile content — the single source of truth on the page.
+// Authored from docs/INVENTORY.md; do not enumerate here, only what signals.
 
-export interface GithubProfile {
-  login: string;
-  name: string;
-  avatarUrl: string;
-  bio: string;
-  followers: number;
-  following: number;
-  publicRepos: number;
-  location?: string;
-  company?: string;
-  websiteUrl?: string;
-}
-
-export interface Repo {
-  id: number;
-  name: string;
-  description: string | null;
-  language: string | null;
-  stars: number;
-  forks: number;
-  /** ISO 8601 timestamp. */
-  updatedAt: string;
+export interface ProfileLink {
+  label: string;
   url: string;
 }
 
-export type ContributionLevel = 0 | 1 | 2 | 3 | 4;
-
-export interface ContributionDay {
-  /** YYYY-MM-DD. */
-  date: string;
-  count: number;
-  level: ContributionLevel;
+export interface Lens {
+  id: string;
+  label: string;
+  /** The question a visitor in this lens is really asking. */
+  question: string;
 }
 
-export const profile: GithubProfile = {
-  login: 'octocat',
-  name: 'The Octocat',
-  avatarUrl: 'https://avatars.githubusercontent.com/u/583231?v=4',
-  bio: 'Placeholder bio — building things on the internet.',
-  followers: 1234,
-  following: 56,
-  publicRepos: 8,
-  location: 'San Francisco, CA',
-  company: '@github',
-  websiteUrl: 'https://github.blog',
-};
+export interface SupportItem {
+  name: string;
+  url: string;
+  note: string;
+}
 
-export const repos: Repo[] = [
-  {
-    id: 1,
-    name: 'hello-world',
-    description: 'My first repository on GitHub.',
-    language: 'TypeScript',
-    stars: 2345,
-    forks: 1890,
-    updatedAt: '2025-11-01T12:00:00Z',
-    url: 'https://github.com/octocat/hello-world',
-  },
-  {
-    id: 2,
-    name: 'spoon-knife',
-    description: 'A tiny utility library. Placeholder description.',
-    language: 'JavaScript',
-    stars: 812,
-    forks: 96,
-    updatedAt: '2025-10-18T09:30:00Z',
-    url: 'https://github.com/octocat/spoon-knife',
-  },
-  {
-    id: 3,
-    name: 'linguist',
-    description: 'Language savant, but make it a placeholder.',
-    language: 'Ruby',
-    stars: 15400,
-    forks: 2200,
-    updatedAt: '2025-09-02T15:45:00Z',
-    url: 'https://github.com/octocat/linguist',
-  },
-  {
-    id: 4,
-    name: 'docs-site',
-    description: null,
-    language: 'Astro',
-    stars: 42,
-    forks: 7,
-    updatedAt: '2025-11-20T08:00:00Z',
-    url: 'https://github.com/octocat/docs-site',
-  },
-  {
-    id: 5,
-    name: 'scratchpad',
-    description: 'Assorted experiments with no description.',
-    language: 'Rust',
-    stars: 5,
-    forks: 0,
-    updatedAt: '2025-08-11T22:10:00Z',
-    url: 'https://github.com/octocat/scratchpad',
-  },
+export interface Direction {
+  id: string;
+  title: string;
+  summary: string;
+  anchor: SupportItem;
+  support: SupportItem[];
+  /** One line per lens id, re-framing this direction for that audience. */
+  lensCopy: Record<string, string>;
+}
+
+export interface Profile {
+  name: string;
+  login: string;
+  bio: string;
+  identity: string;
+  disclosure: string;
+  about: string;
+  links: ProfileLink[];
+}
+
+export const lenses: Lens[] = [
+  { id: 'hiring', label: 'Hiring / team', question: 'Can they ship and maintain?' },
+  { id: 'audio', label: 'Audio peer', question: 'Do they know audio?' },
+  { id: 'rust', label: 'Rust engineer', question: 'Idiomatic, published Rust?' },
+  { id: 'product', label: 'Product / UX', question: 'Do people use what they make?' },
 ];
 
-function levelFor(count: number): ContributionLevel {
-  if (count === 0) return 0;
-  if (count < 3) return 1;
-  if (count < 6) return 2;
-  if (count < 10) return 3;
-  return 4;
-}
+export const profile: Profile = {
+  name: 'anvlkv',
+  login: 'anvlkv',
+  bio: 'Full-stack developer / UX engineer',
+  identity: 'I direct software from idea to working, shared code — with AI agents and by hand.',
+  disclosure: 'I build with AI agents, with AI assistance, and by hand — and I say which is which.',
+  about: 'I ship small, tested things across more domains than I should, and archive my experiments without shame.',
+  links: [
+    { label: 'GitHub', url: 'https://github.com/anvlkv' },
+    { label: 'crates.io', url: 'https://crates.io/users/anvlkv' },
+  ],
+};
 
-// Generate ~26 weeks of sample contribution activity so the graph has shape.
-export const contributions: ContributionDay[] = Array.from({ length: 182 }, (_, i) => {
-  const date = new Date();
-  date.setDate(date.getDate() - (181 - i));
-  const count = Math.max(0, Math.round(Math.abs(Math.sin(i / 5)) * 6 + (i % 7 === 0 ? 4 : 0)));
-  return {
-    date: date.toISOString().slice(0, 10),
-    count,
-    level: levelFor(count),
-  };
-});
+export const directions: Direction[] = [
+  {
+    id: 'audio',
+    title: 'Audio / DSP',
+    summary: 'An audio analysis workbench, plus work inside libpd.',
+    anchor: { name: 'hey-listen', url: 'https://github.com/anvlkv/hey-listen', note: 'Tauri 2 · Solid · Rust · Astro' },
+    support: [
+      { name: 'libpd', url: 'https://github.com/libpd/libpd', note: 'input-buffer + Android verbosity' },
+      { name: 'libpd-rs', url: 'https://github.com/alisomay/libpd-rs', note: 'build docs' },
+      { name: 'cpal', url: 'https://github.com/RustAudio/cpal', note: 'AudioWorklet draft' },
+    ],
+    lensCopy: {
+      hiring: 'Ships a 141k-LOC workbench with 135 test files and CI.',
+      audio: 'Worked inside libpd and libpd-rs; knows the audio stack end to end.',
+      rust: 'Rust core with a Tauri/Solid UI, typed and tested.',
+      product: 'A real tool people run, not a demo.',
+    },
+  },
+  {
+    id: 'rust',
+    title: 'Rust (systems)',
+    summary: 'Published Rust crates and upstream ecosystem work.',
+    anchor: { name: 'crates.io', url: 'https://crates.io/users/anvlkv', note: 'insta-fun · u-num-it · acknowledgements' },
+    support: [
+      { name: 'insta-fun', url: 'https://github.com/anvlkv/insta-fun', note: 'SVG + WAV snapshot testing' },
+      { name: 'u-num-it', url: 'https://github.com/anvlkv/u-num-it', note: 'typenum proc-macro' },
+      { name: 'acknowledgements', url: 'https://github.com/anvlkv/acknowledgements', note: 'CLI → ACKNOWLEDGEMENTS.md' },
+      { name: 'bevy_life', url: 'https://github.com/ManevilleF/bevy_life', note: 'Bevy 0.20 bump' },
+      { name: 'crux', url: 'https://github.com/redbadger/crux', note: 'typegen extensions' },
+    ],
+    lensCopy: {
+      hiring: 'Three crates on crates.io, each CI-tested.',
+      audio: 'Snapshot testing for FunDSP audio units.',
+      rust: 'Proc macros, snapshot testing, a CLI — idiomatic and published.',
+      product: 'Tools other developers install.',
+    },
+  },
+  {
+    id: 'crossplatform',
+    title: 'Cross-platform + UX',
+    summary: 'Tauri, Solid and Astro apps that run everywhere.',
+    anchor: { name: 'blockly-games-offline', url: 'https://github.com/anvlkv/blockly-games-offline', note: 'Tauri wrapper' },
+    support: [
+      { name: 'red-siren', url: 'https://github.com/anvlkv/red-siren', note: 'Crux core, native shells' },
+      { name: 'ya-ya', url: 'https://github.com/anvlkv/ya-ya', note: 'Firefox extension' },
+      { name: '1-new-message', url: 'https://github.com/anvlkv/1-new-message', note: 'VS Code extension' },
+      { name: 'MechanicalMonk', url: 'https://github.com/anvlkv/MechanicalMonk', note: 'watchOS app' },
+    ],
+    lensCopy: {
+      hiring: 'Desktop, editor, browser, watch — real shipped surfaces.',
+      audio: 'red-siren: a cross-platform chime on Crux.',
+      rust: 'Crux Rust core with Android/iOS shells.',
+      product: 'Offline-first, accessibility-first, human-centered.',
+    },
+  },
+  {
+    id: 'opensource',
+    title: 'Open-source citizenship',
+    summary: 'A decade of upstream contributions.',
+    anchor: { name: '29 PRs · 22 repos', url: 'https://github.com/anvlkv', note: '2016–2026' },
+    support: [
+      { name: 'DefinitelyTyped', url: 'https://github.com/DefinitelyTyped/DefinitelyTyped', note: '2018' },
+      { name: 'getzola/themes', url: 'https://github.com/getzola/themes', note: 'polymathic theme' },
+      { name: 'leptos-rs/book', url: 'https://github.com/leptos-rs/book', note: '2024' },
+    ],
+    lensCopy: {
+      hiring: 'Merged PRs in libpd, crux, bevy_life, leptos — maintains upstream.',
+      audio: 'libpd, cpal, pd-else — audio upstream.',
+      rust: 'Bevy, crux, leptos — the Rust ecosystem.',
+      product: 'Improves the tools other makers build on.',
+    },
+  },
+];

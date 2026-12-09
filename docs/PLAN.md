@@ -76,8 +76,8 @@ Remove `ContributionGraph` and `RepoExplorer` islands. Keep `ThemeToggle`.
 - Listing every repo / PR / archived fork (live in `docs/INVENTORY.md` only).
 - Pasting `MANIFESTO.md` verbatim — it informs tone only, never the copy.
 
-## Open decisions
+## Decisions (resolved)
 
-1. Lenses: keep the four above, or merge/split?
-2. Weaknesses: short wry "about" line on the page, or keep in `INVENTORY.md` only?
-3. How far the "director" voice carries: a single identity line, or a one-sentence disclosure block on the page too?
+1. **Lenses** — keep the four above, unchanged.
+2. **Weaknesses** — a short wry "about" line on the page (owned strengths *and* weaknesses, no shame); `INVENTORY.md` stays the exhaustive record.
+3. **Director voice** — a single identity line *plus* a one-sentence disclosure block (provenance disclosed plainly).
