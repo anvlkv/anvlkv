@@ -1,0 +1,90 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackgroundShader from '../../components/islands/BackgroundShader.tsx';
+import CardTilt from '../../components/islands/CardTilt.tsx';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { profile } from '../../data/profile';
+import { resolveProjects } from '../../data/projects';
+import { formatDate, getPosts } from '../../lib/blog';
+import { href } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const projects = resolveProjects(post.data.projects);
+const recent = (await getPosts())
+  .filter((entry) => entry.id !== post.id)
+  .slice(0, 4);
+---
+
+<BaseLayout title={`${post.data.title} · ${profile.name}`} description={post.data.summary}>
+  <BackgroundShader client:load />
+  <CardTilt client:load />
+
+  <SiteHeader current="blog" />
+
+  <main id="main" class="post-main">
+    <a class="back" href={href('blog/')}>← All notes</a>
+
+    <article class="card post">
+      <header class="post-head">
+        <h1>{post.data.title}</h1>
+
+        <div class="post-meta">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          {post.data.tags.length > 0 && (
+            <ul class="tag-row" aria-label="Tags">
+              {post.data.tags.map((tag) => (
+                <li><span class="tag">{tag}</span></li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {projects.length > 0 && (
+          <p class="rel-projects">
+            <span class="post-projects-label">Projects</span>
+            {projects.map((project, index) => (
+              <>
+                <a href={project.url}>{project.name}</a>
+                {index < projects.length - 1 && <span aria-hidden="true">, </span>}
+              </>
+            ))}
+          </p>
+        )}
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+
+    <aside class="post-aside" aria-labelledby="recent-notes-title">
+      <div class="section-head">
+        <h2 id="recent-notes-title">Recent notes</h2>
+        <a class="section-more" href={href('blog/')}>All entries</a>
+      </div>
+
+      {recent.length > 0 ? (
+        <ul class="aside-list">
+          {recent.map((entry) => (
+            <li>
+              <a href={href(`blog/${entry.id}/`)}>{entry.data.title}</a>
+              <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">No other entries yet.</p>
+      )}
+    </aside>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

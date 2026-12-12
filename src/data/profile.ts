@@ -9,6 +9,8 @@ export interface ProfileLink {
 export interface Lens {
   id: string;
   label: string;
+  /** Blog tags that make an entry relevant to this frame. */
+  tags: string[];
 }
 
 export type Provenance = 'agent' | 'ai' | 'hand';
@@ -44,42 +46,41 @@ export interface Direction {
   summary: Record<string, string>;
 }
 
+export interface Quote {
+  text: string;
+  source: string;
+}
+
 export interface Profile {
   name: string;
   login: string;
   bio: string;
-  identity: Record<string, string>;
-  disclosure: string;
-  /** Per-lens framing line — swaps with the perspective. */
-  about: Record<string, string>;
+  /** Per-lens line for the hero — a quote, not first-person copy. */
+  quotes: Record<string, Quote>;
+  /** A personal line under the quote, replacing the old provenance note. */
+  aside: string;
   tagline: string;
   links: ProfileLink[];
 }
 
 export const lenses: Lens[] = [
-  { id: 'hiring', label: 'Teams' },
-  { id: 'audio', label: 'Audio' },
-  { id: 'rust', label: 'Rust' },
-  { id: 'product', label: 'Product' },
+  { id: 'hiring', label: 'Teams', tags: ['team', 'teams', 'collaboration', 'process', 'testing', 'ci'] },
+  { id: 'audio', label: 'Audio', tags: ['audio', 'dsp'] },
+  { id: 'rust', label: 'Rust', tags: ['rust'] },
+  { id: 'product', label: 'Product', tags: ['product', 'design', 'ux', 'accessibility'] },
 ];
 
 export const profile: Profile = {
   name: 'anvlkv',
   login: 'anvlkv',
-  bio: 'Full-stack developer / UX engineer',
-  identity: {
-    hiring: 'I build, test, and give back.',
-    audio: 'I make sound visible.',
-    rust: 'I write tested Rust.',
-    product: 'I make tools people use.',
+  bio: 'Enthusiast, experimenter, and open-source believer.',
+  quotes: {
+    hiring: { text: '“Happiness is only real when shared.”', source: 'Christopher McCandless' },
+    audio: { text: '“Where words fail, music speaks.”', source: 'Hans Christian Andersen' },
+    rust: { text: '“Simplicity is prerequisite for reliability.”', source: 'Edsger W. Dijkstra' },
+    product: { text: '“The best interface is no interface.”', source: 'Golden Krishna' },
   },
-  disclosure: 'Agent-coded, AI-assisted, or by hand — and I say which.',
-  about: {
-    hiring: 'Test-driven and open source, shipping for a decade.',
-    audio: 'An experimenter in sound and signal.',
-    rust: 'A test-driven Rust engineer.',
-    product: 'A maker of tools people actually use.',
-  },
+  aside: 'Happiest when something small works exactly as it should.',
   tagline: 'Still exploring, still building.',
   links: [
     { label: 'GitHub', url: 'https://github.com/anvlkv' },

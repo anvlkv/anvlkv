@@ -1,46 +1,62 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ThemeToggle from '../components/islands/ThemeToggle.tsx';
 import BackgroundShader from '../components/islands/BackgroundShader.tsx';
+import CardTilt from '../components/islands/CardTilt.tsx';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import LensSwitch from '../components/LensSwitch.astro';
+import PostCard from '../components/PostCard.astro';
 import { profile, lenses, directions, PROVENANCE_LABEL } from '../data/profile';
+import { getPosts } from '../lib/blog';
+import { href } from '../lib/paths';
+
+// One row of the recent grid: the newest entries only.
+const recent = (await getPosts()).slice(0, 3);
+const blogHref = href('blog/');
 ---
 
-<BaseLayout title={`${profile.name} · ${profile.bio}`} description={profile.identity.hiring}>
+<BaseLayout title={`${profile.name} · ${profile.bio}`} description={`${profile.bio} — audio, Rust, and cross-platform tools.`}>
   <BackgroundShader client:load />
+  <CardTilt client:load />
 
-  <a class="skip-link" href="#main">Skip to content</a>
+  <SiteHeader heading current="home" />
 
-  <header class="site-header">
-    <div>
-      <h1>{profile.name}</h1>
-      <p class="handle">@{profile.login} · {profile.bio}</p>
-    </div>
-    <ThemeToggle client:load />
-  </header>
-
-  <main id="main">
-    <section class="intro card">
+  <main id="main" class="home">
+    <section class="intro card" data-tilt>
       {lenses.map((lens) => (
-        <h2 class="identity" data-lens={lens.id}>{profile.identity[lens.id]}</h2>
+        <figure class="quote" data-lens={lens.id}>
+          <blockquote>
+            <p>{profile.quotes[lens.id].text}</p>
+          </blockquote>
+          <figcaption>— {profile.quotes[lens.id].source}</figcaption>
+        </figure>
       ))}
-      <p class="disclosure">{profile.disclosure}</p>
-      {lenses.map((lens) => (
-        <p class="about" data-lens={lens.id}>{profile.about[lens.id]}</p>
-      ))}
+      <p class="aside">{profile.aside}</p>
     </section>
 
-    <fieldset class="lens-switch">
-      <legend>Frame this work:</legend>
-      {lenses.map((lens) => (
-        <label class="lens-option">
-          <input type="radio" name="lens" id={`lens-${lens.id}`} value={lens.id} checked={lens.id === 'hiring'} />
-          <span>{lens.label}</span>
-        </label>
-      ))}
-    </fieldset>
+    {recent.length > 0 && (
+      <section class="recent" aria-labelledby="recent-title">
+        <div class="section-head">
+          <h2 id="recent-title">Recent notes</h2>
+          <a class="section-more" href={blogHref}>All entries</a>
+        </div>
+        <ul class="recent-grid">
+          {recent.map((post) => (
+            <li><PostCard post={post} level={3} /></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="directions-head" aria-labelledby="directions-title">
+      <h2 id="directions-title">Projects</h2>
+      <p>Four threads that run through the work above.</p>
+    </section>
+
+    <LensSwitch />
 
     {directions.map((d) => (
-      <section class="direction card" aria-labelledby={`dir-${d.id}`}>
+      <section class="direction card" aria-labelledby={`dir-${d.id}`} data-tilt>
         <h2 id={`dir-${d.id}`}>{d.title}</h2>
 
         {lenses.map((lens) => (
@@ -75,12 +91,5 @@ import { profile, lenses, directions, PROVENANCE_LABEL } from '../data/profile';
     ))}
   </main>
 
-  <footer class="site-footer">
-    <p class="tagline">{profile.tagline}</p>
-    <div class="footer-links">
-      {profile.links.map((l) => (
-        <a href={l.url}>{l.label}</a>
-      ))}
-    </div>
-  </footer>
+  <SiteFooter />
 </BaseLayout>

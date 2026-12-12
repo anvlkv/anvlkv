@@ -1,0 +1,19 @@
+---
+import { lenses } from '../data/profile';
+
+interface Props {
+  legend?: string;
+}
+
+const { legend = 'Take a perspective:' } = Astro.props;
+---
+
+<fieldset class="lens-switch">
+  <legend>{legend}</legend>
+  {lenses.map((lens) => (
+    <label class="lens-option">
+      <input type="radio" name="lens" id={`lens-${lens.id}`} value={lens.id} checked={lens.id === 'hiring'} />
+      <span>{lens.label}</span>
+    </label>
+  ))}
+</fieldset>

@@ -1,0 +1,29 @@
+---
+import ThemeToggle from './islands/ThemeToggle.tsx';
+import { profile } from '../data/profile';
+import { href } from '../lib/paths';
+
+interface Props {
+  /** The home page owns the h1; other pages link back and carry their own. */
+  heading?: boolean;
+  current?: 'home' | 'blog';
+}
+
+const { heading = false, current } = Astro.props;
+const blogHref = href('blog/');
+---
+
+<header class="site-header">
+  <div class="identity-block">
+    {heading ? (
+      <h1 class="brand">{profile.name}</h1>
+    ) : (
+      <a class="brand" href={href()}>{profile.name}</a>
+    )}
+    <p class="handle">@{profile.login} · {profile.bio}</p>
+  </div>
+  <nav class="site-nav" aria-label="Primary">
+    <a href={blogHref} aria-current={current === 'blog' ? 'page' : undefined}>Blog</a>
+    <ThemeToggle client:load />
+  </nav>
+</header>

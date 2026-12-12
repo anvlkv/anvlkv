@@ -1,0 +1,12 @@
+---
+import { profile } from '../data/profile';
+---
+
+<footer class="site-footer">
+  <p class="tagline">{profile.tagline}</p>
+  <div class="footer-links">
+    {profile.links.map((link) => (
+      <a href={link.url}>{link.label}</a>
+    ))}
+  </div>
+</footer>

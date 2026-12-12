@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackgroundShader from '../../components/islands/BackgroundShader.tsx';
+import CardTilt from '../../components/islands/CardTilt.tsx';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import LensSwitch from '../../components/LensSwitch.astro';
+import PostCard from '../../components/PostCard.astro';
+import { lenses } from '../../data/profile';
+import type { Lens } from '../../data/profile';
+import { getPosts } from '../../lib/blog';
+import type { Post } from '../../lib/blog';
+
+const posts = await getPosts();
+
+const matchesLens = (post: Post, lens: Lens) =>
+  post.data.tags.some((tag) => lens.tags.includes(tag));
+
+const matchesFor = (post: Post) =>
+  lenses
+    .filter((lens) => matchesLens(post, lens))
+    .map((lens) => lens.id)
+    .join(' ');
+
+const emptyFrames = lenses.filter((lens) => !posts.some((post) => matchesLens(post, lens)));
+---
+
+<BaseLayout
+  title="Notes · anvlkv"
+  description="Short entries on sound, Rust, and the tools between."
+>
+  <BackgroundShader client:load />
+  <CardTilt client:load />
+
+  <SiteHeader current="blog" />
+
+  <main id="main" class="blog">
+    <header class="page-head">
+      <h1>Notes</h1>
+      <p>Short entries on sound, Rust, and the tools between.</p>
+    </header>
+
+    {posts.length > 0 ? (
+      <>
+        <LensSwitch legend="Sort these notes:" />
+
+        {emptyFrames.map((lens) => (
+          <p class="notes-empty" data-lens={lens.id}>
+            No notes tagged “{lens.label}” yet.
+          </p>
+        ))}
+
+        <ul class="post-grid">
+          {posts.map((post) => (
+            <li data-post={post.id} data-matches={matchesFor(post) || undefined}>
+              <PostCard post={post} level={2} />
+            </li>
+          ))}
+          <li class="notes-divider" hidden aria-hidden="true"></li>
+        </ul>
+      </>
+    ) : (
+      <p class="empty">Nothing published yet.</p>
+    )}
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  const grid = document.querySelector<HTMLUListElement>('.post-grid');
+  const divider = document.querySelector<HTMLElement>('.notes-divider');
+
+  if (grid && divider) {
+    // Captured once, so each sort works from the newest-first order.
+    const items = Array.from(grid.querySelectorAll<HTMLLIElement>(':scope > li[data-post]'));
+
+    const sortNotes = () => {
+      const checked = document.querySelector<HTMLInputElement>('input[name="lens"]:checked');
+      const lens = checked ? checked.value : 'hiring';
+      const matches: HTMLLIElement[] = [];
+      const rest: HTMLLIElement[] = [];
+
+      for (const item of items) {
+        const tags = (item.dataset.matches || '').split(' ');
+        (tags.includes(lens) ? matches : rest).push(item);
+      }
+
+      // Re-order the DOM itself, so focus and reading order follow the sort.
+      const fragment = document.createDocumentFragment();
+      for (const item of matches) fragment.appendChild(item);
+
+      if (matches.length > 0 && rest.length > 0) {
+        divider.hidden = false;
+        fragment.appendChild(divider);
+      } else {
+        divider.hidden = true;
+      }
+
+      for (const item of rest) fragment.appendChild(item);
+      grid.appendChild(fragment);
+
+      // Moving cards changes what faces the screen centre; let the tilt re-measure.
+      document.dispatchEvent(new Event('tilt:refresh'));
+    };
+
+    sortNotes();
+    for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="lens"]')) {
+      radio.addEventListener('change', sortNotes);
+    }
+  }
+</script>

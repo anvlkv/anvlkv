@@ -2,19 +2,24 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #ffffff;
+  --bg: #fdfaf6;
+  /* Post-shader fallback: the shader's base plus its three glows. */
+  --bg-alt: #ffeeda;
   --surface: #f6f8fa;
   --text: #1f2328;
   --muted: #57606a;
   --accent: #0a58ca;
   --border: #c6cfdb;
-  --radius: 8px;
-  --maxw: 48rem;
+  --radius: 18px;
+  --maxw: 68rem;
   /* Glass needs a dark material for the shadow and the shaded rim. Light uses
      a deep navy; dark switches to true black so the edge still reads. */
   --glass-shadow: #0b1a33;
   --glass-shade: #0b1a33;
-  /* One rhythm for the whole page: space, not rules, separates content. */
+  /* The lit edge of the glass. Dark keeps it dim so the rim is an edge, not a
+     light source. */
+  --rim: rgba(255, 255, 255, 0.7);
+  /* One rhythm for the page: space, not rules, separates content. */
   --gap-section: clamp(72px, 9vw, 120px);
 }
 
@@ -24,7 +29,8 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0d1117;
+  --bg: #070a13;
+  --bg-alt: #1d2346;
   --surface: #161b22;
   --text: #e6edf3;
   --muted: #8b949e;
@@ -32,6 +38,7 @@
   --border: #30363d;
   --glass-shadow: #000000;
   --glass-shade: #000000;
+  --rim: rgba(255, 255, 255, 0.26);
 }
 
 /* Base -------------------------------------------------------------------- */
@@ -123,13 +130,20 @@ main,
   padding-block: clamp(24px, 4vw, 40px) 0;
 }
 
-/* The name stays quiet: the identity line below is the page's one focal point. */
-.site-header h1 {
+/* The name stays quiet: the hero quote below is the page's one focal point. */
+.brand {
+  display: inline-block;
   margin: 0;
+  color: var(--text);
   font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.005em;
+}
+
+a.brand:hover {
+  color: var(--accent);
+  text-decoration: none;
 }
 
 .handle {
@@ -139,9 +153,29 @@ main,
   line-height: 1.5;
 }
 
+.site-nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+  margin-top: 1px;
+}
+
+.site-nav a {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  color: var(--text);
+  text-decoration: none;
+}
+
 .theme-toggle {
   flex: none;
-  margin: 2px 0 0;
+  margin: 0;
   padding: 0;
   background: none;
   border: 0;
@@ -159,73 +193,297 @@ main {
   padding-block: 0 var(--gap-section);
 }
 
+/* Home: a grid of glass panels. The hero and the recent row span it whole;
+   the four directions settle into a two-by-two board. */
+.home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 28px);
+  align-content: start;
+}
+
+.home > .intro,
+.home > .recent,
+.home > .directions-head,
+.home > .lens-switch {
+  grid-column: 1 / -1;
+}
+
+/* A pause before the project cards: a heading, one line, and a thin rule
+   that runs edge to edge — enough to separate, not enough to decorate. */
+.directions-head {
+  margin: clamp(40px, 6vw, 72px) 0 0;
+  padding-top: clamp(20px, 3vw, 32px);
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.directions-head h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.directions-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* The hero owns the space below the header. The inset is set here, on the
+   card itself, so nothing upstream (main's offset, the grid's gap) can take
+   the margin away. */
+.intro {
+  margin: clamp(48px, 9vh, 112px) 0 0;
+}
+
 /* Glass panes ------------------------------------------------------------- */
-/* Sections float over the shader as slabs of thick glass: the same perspective,
-   a suggested physical edge, and air inside. The surface stays mixed 34%
-   opaque so text keeps WCAG AA over the shader's worst stops (#d3e1ff in
-   light, #182644 in dark); the blur only softens what sits behind. Volume
-   comes from a layered drop shadow, and thickness from a lit top/left rim
-   against a shaded bottom/right one. */
+/* Panels are mostly air: a transparent base, a real blur, and a rim that
+   catches light along the top-left and shades along the bottom-right. The
+   surface is mixed from --surface, so text keeps WCAG AA over the shader's
+   worst stops (#d3e1ff in light, #182644 in dark); the tint can only move the
+   background toward the theme's own surface. */
 .card {
   position: relative;
-  padding: clamp(24px, 4vw, 40px);
-  background: color-mix(in srgb, var(--surface) 34%, transparent);
-  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-  border-radius: 16px;
+  padding: clamp(22px, 3.2vw, 36px);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 20%, transparent);
   box-shadow:
-    0 4px 12px -4px color-mix(in srgb, var(--glass-shadow) 18%, transparent),
-    0 24px 56px -20px color-mix(in srgb, var(--glass-shadow) 32%, transparent),
-    0 64px 120px -36px color-mix(in srgb, var(--glass-shadow) 48%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.12);
-  backdrop-filter: blur(16px) saturate(1.12);
-  /* Each pane owns its perspective so the lens change re-angles it gently. */
-  transform: perspective(1400px);
+    inset 0 1px 0 color-mix(in srgb, var(--rim) 40%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--glass-shade) 22%, transparent),
+    0 2px 6px -3px color-mix(in srgb, var(--glass-shadow) 16%, transparent),
+    0 18px 44px -18px color-mix(in srgb, var(--glass-shadow) 30%, transparent),
+    0 52px 110px -40px color-mix(in srgb, var(--glass-shadow) 44%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  backdrop-filter: blur(20px) saturate(1.15);
+  /* --rx / --ry are set per card by the tilt island. */
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transform-origin: 50% 50%;
-  transition: transform 720ms cubic-bezier(0.19, 0.78, 0.22, 1);
+  transition: transform 500ms cubic-bezier(0.19, 0.78, 0.22, 1);
+}
+
+/* The third dimension of the border: a 1px gradient rim, masked to the edge.
+   Lit at the top-left, shaded through the middle, with a faint return of light
+   at the bottom-right, so the panel reads as thick rather than outlined. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    150deg,
+    var(--rim) 0%,
+    color-mix(in srgb, var(--rim) 28%, transparent) 26%,
+    transparent 52%,
+    color-mix(in srgb, var(--glass-shade) 14%, transparent) 76%,
+    color-mix(in srgb, var(--rim) 46%, transparent) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 /* Without backdrop blur the surface has to carry the pane itself. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .card {
-    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
   }
 }
 
-/* Intro ------------------------------------------------------------------- */
-/* The hero owns the fold: a long pause above it, then the largest type
-   on the page, then air before anything else asks for attention. */
-.intro {
-  margin: clamp(48px, 9vh, 120px) 0 var(--gap-section);
+/* Hero -------------------------------------------------------------------- */
+.quote {
+  /* `ch` here would resolve against the figure's body-size font, not the
+     display type inside it — bound the measure in rem instead. */
+  max-width: 56rem;
+  margin: 0;
 }
 
-.identity {
-  max-width: 22ch;
+.quote blockquote {
   margin: 0;
-  font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3.4rem);
+}
+
+.quote p {
+  margin: 0;
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 2.9rem);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.1;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
-.disclosure,
-.about {
-  max-width: 52ch;
-  margin: 32px 0 0;
+.quote figcaption {
+  margin-top: 18px;
   color: var(--muted);
+  font-size: 0.95rem;
+  letter-spacing: 0.012em;
 }
 
-.about {
-  margin-top: 10px;
+.aside {
+  max-width: 52ch;
+  margin: 30px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Recent notes ------------------------------------------------------------ */
+.recent {
+  margin-top: clamp(6px, 1.5vw, 14px);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.section-head h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.section-more {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.section-more:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.recent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-grid li,
+.post-grid li {
+  min-width: 0;
+}
+
+/* Post cards -------------------------------------------------------------- */
+.post-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  transition:
+    transform 500ms cubic-bezier(0.19, 0.78, 0.22, 1),
+    translate 180ms ease,
+    background-color 180ms ease;
+}
+
+.post-card:hover,
+.post-card:focus-within {
+  translate: 0 -2px;
+  background: color-mix(in srgb, var(--surface) 28%, transparent);
+}
+
+.post-card:hover::before,
+.post-card:focus-within::before {
+  filter: brightness(1.18);
+}
+
+/* Stretch the title link over the whole card so the surface is clickable.
+   Project links sit above it and keep their own hit areas. */
+.post-card-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.post-card .post-projects {
+  position: relative;
+  z-index: 1;
+}
+
+.post-date {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.post-card-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.post-card-title a {
+  color: var(--text);
+}
+
+.post-card-title a:hover {
+  color: var(--accent);
+}
+
+.post-card-summary {
+  margin: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-row .tag {
+  margin-left: 0;
+}
+
+.post-projects,
+.rel-projects {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.post-projects-label {
+  margin-right: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.rel-projects {
+  margin-top: 14px;
 }
 
 /* Lens switcher ----------------------------------------------------------- */
-/* A change of perspective, not a filter. Inline and quiet on smaller screens;
-   on desktop it lifts out of the flow into a floating left-gutter sidebar.
-   Spacing and one accent mark carry the state — no pills, no boxes. */
+/* A change of perspective, not a filter. It sits between the notes and the
+   directions: one quiet row, a state carried by spacing and an accent mark. */
 .lens-switch {
   min-width: 0;
-  margin: 0 0 clamp(44px, 6vw, 72px);
+  margin: clamp(10px, 2vw, 18px) 0 clamp(24px, 3vw, 36px);
   padding: 0;
   border: 0;
 }
@@ -283,15 +541,15 @@ main {
   border-radius: 2px;
 }
 
-/* Desktop: float the switcher in the left gutter, vertically centered and out
-   of the document flow so the directions can begin right after the intro. Its
-   right edge sits 20px outside the centered column, and at 100px wide it fits
-   even the tight 1024px gutter without touching the content or the viewport. */
-@media (min-width: 1024px) {
+/* Desktop: the switcher returns to the left gutter as a vertical sidebar,
+   vertically centred and out of the document flow, so the directions can
+   begin right after the recent notes. The rail needs roughly 124px of gutter;
+   a centred 68rem column only leaves that from about 1320px up. */
+@media (min-width: 1320px) {
   .lens-switch {
     position: fixed;
     top: 50%;
-    left: clamp(24px, 4vw, 64px);
+    left: clamp(24px, 3vw, 64px);
     width: 100px;
     margin: 0;
     transform: translateY(-50%);
@@ -331,42 +589,6 @@ body:has(#lens-audio:checked) [data-lens]:not([data-lens='audio']) { display: no
 body:has(#lens-rust:checked) [data-lens]:not([data-lens='rust']) { display: none; }
 body:has(#lens-product:checked) [data-lens]:not([data-lens='product']) { display: none; }
 
-/* The perspective changes with the lens: each pane re-angles by a few degrees.
-   Every lens has its own corner — including the default — so the page always
-   sits slightly in space and shifts as you reframe it. */
-body:has(#lens-hiring:checked) .card {
-  transform: perspective(1400px) rotateX(-3.6deg) rotateY(-4deg);
-}
-body:has(#lens-audio:checked) .card {
-  transform: perspective(1400px) rotateX(4deg) rotateY(-3.6deg);
-}
-body:has(#lens-rust:checked) .card {
-  transform: perspective(1400px) rotateX(-3.6deg) rotateY(4deg);
-}
-body:has(#lens-product:checked) .card {
-  transform: perspective(1400px) rotateX(4deg) rotateY(3.6deg);
-}
-
-/* The switcher leans opposite the cards: a counter-angle that keeps the
-   gutter control on its own plane as the panes re-angle beneath it. */
-@media (min-width: 1024px) {
-  .lens-switch {
-    transition: transform 720ms cubic-bezier(0.19, 0.78, 0.22, 1);
-  }
-  body:has(#lens-hiring:checked) .lens-switch {
-    transform: translateY(-50%) perspective(1200px) rotateX(3.6deg) rotateY(4deg);
-  }
-  body:has(#lens-audio:checked) .lens-switch {
-    transform: translateY(-50%) perspective(1200px) rotateX(-4deg) rotateY(3.6deg);
-  }
-  body:has(#lens-rust:checked) .lens-switch {
-    transform: translateY(-50%) perspective(1200px) rotateX(3.6deg) rotateY(-4deg);
-  }
-  body:has(#lens-product:checked) .lens-switch {
-    transform: translateY(-50%) perspective(1200px) rotateX(-4deg) rotateY(-3.6deg);
-  }
-}
-
 /* The outgoing copy is removed by display:none, so a true crossfade is not
    possible here; the incoming copy eases up into place instead, which reads as
    a re-focus rather than a cut. Reduced-motion drops the animation globally. */
@@ -389,11 +611,7 @@ body:has(#lens-product:checked) .card {
 
 /* Directions -------------------------------------------------------------- */
 .direction {
-  margin: 0 0 var(--gap-section);
-}
-
-.direction:last-child {
-  margin-bottom: 0;
+  margin: 0;
 }
 
 .direction h2 {
@@ -488,6 +706,224 @@ body:has(#lens-product:checked) .card {
   content: ', ';
 }
 
+/* Blog index -------------------------------------------------------------- */
+.page-head {
+  margin: clamp(44px, 8vh, 104px) 0 24px;
+}
+
+.page-head h1 {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.page-head p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The lens sorts matching entries above this rule; the rest follow below. */
+.notes-divider {
+  grid-column: 1 / -1;
+  height: 1px;
+  margin: 0;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.notes-divider[hidden] {
+  display: none;
+}
+
+.notes-empty {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+/* Blog entry -------------------------------------------------------------- */
+.post-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: start;
+  margin-top: clamp(40px, 8vh, 104px);
+}
+
+/* The back link owns the row above both columns. */
+.post-main > .back {
+  grid-column: 1 / -1;
+}
+
+.post-head {
+  margin-bottom: clamp(24px, 4vw, 40px);
+}
+
+.back {
+  display: inline-block;
+  justify-self: start;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.back:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.post-head h1 {
+  margin: 0 0 14px;
+  font-size: clamp(1.85rem, 1.3rem + 2.2vw, 2.7rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Off the glass: the sidebar is a quiet rail, not a pane. */
+.post-aside {
+  position: sticky;
+  top: 32px;
+}
+
+.aside-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aside-list li {
+  display: grid;
+  gap: 2px;
+}
+
+.aside-list a {
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.aside-list a:hover {
+  color: var(--accent);
+}
+
+.aside-list time {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Long-form copy: comfortable measure, obvious links, quiet code. */
+.prose {
+  font-size: 1.0625rem;
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose h2,
+.prose h3 {
+  margin: 2em 0 0.5em;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.prose h2 {
+  font-size: 1.35rem;
+}
+
+.prose h3 {
+  font-size: 1.15rem;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote {
+  max-width: 62ch;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose blockquote {
+  padding-left: 18px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+  font-size: 1.15rem;
+}
+
+.prose a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.prose code {
+  padding: 0.12em 0.35em;
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  line-height: 1.55;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.86rem;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
 
 /* Footer ------------------------------------------------------------------ */
 /* No rule at all: the page's closing whitespace is the separator. */
@@ -538,6 +974,25 @@ body:has(#lens-product:checked) .card {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* Narrow grid ------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .post-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-aside {
+    position: static;
+  }
+}
+
+@media (max-width: 860px) {
+  .home,
+  .recent-grid,
+  .post-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -1,0 +1,48 @@
+---
+import { resolveProjects } from '../data/projects';
+import { formatDate } from '../lib/blog';
+import type { Post } from '../lib/blog';
+import { href } from '../lib/paths';
+
+interface Props {
+  post: Post;
+  /** Heading level in the surrounding outline. */
+  level?: 2 | 3;
+}
+
+const { post, level = 3 } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+const projects = resolveProjects(post.data.projects);
+---
+
+<article class="card post-card" data-tilt>
+  <time class="post-date" datetime={post.data.date.toISOString()}>
+    {formatDate(post.data.date)}
+  </time>
+
+  <Heading class="post-card-title">
+    <a href={href(`blog/${post.id}/`)}>{post.data.title}</a>
+  </Heading>
+
+  <p class="post-card-summary">{post.data.summary}</p>
+
+  {post.data.tags.length > 0 && (
+    <ul class="tag-row" aria-label="Tags">
+      {post.data.tags.map((tag) => (
+        <li><span class="tag">{tag}</span></li>
+      ))}
+    </ul>
+  )}
+
+  {projects.length > 0 && (
+    <p class="post-projects">
+      <span class="post-projects-label">Projects</span>
+      {projects.map((project, index) => (
+        <>
+          <a href={project.url}>{project.name}</a>
+          {index < projects.length - 1 && <span aria-hidden="true">, </span>}
+        </>
+      ))}
+    </p>
+  )}
+</article>
