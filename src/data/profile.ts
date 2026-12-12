@@ -80,8 +80,8 @@ export const profile: Profile = {
     rust: { text: '“Simplicity is prerequisite for reliability.”', source: 'Edsger W. Dijkstra' },
     product: { text: '“The best interface is no interface.”', source: 'Golden Krishna' },
   },
-  aside: 'Happiest when something small works exactly as it should.',
-  tagline: 'Still exploring, still building.',
+  aside: 'An ever-evolving prototype — fitted, never finished.',
+  tagline: "If it's not changing, it's dead.™",
   links: [
     { label: 'GitHub', url: 'https://github.com/anvlkv' },
     { label: 'crates.io', url: 'https://crates.io/users/anvlkv' },

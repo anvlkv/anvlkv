@@ -3,8 +3,15 @@ import type { CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'blog'>;
 
+// An empty blog is a normal state for this site, but `getCollection` logs
+// "The collection does not exist or is empty" whenever it has nothing to read.
+// Check the folder first so an empty collection stays quiet.
+// Keep this pattern in step with `base` in src/content.config.ts.
+const entryModules = import.meta.glob('/src/content/blog/**/*.md');
+
 /** Published entries, newest first. Drafts never reach the build. */
 export async function getPosts(): Promise<Post[]> {
+  if (Object.keys(entryModules).length === 0) return [];
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }

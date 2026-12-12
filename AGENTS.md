@@ -44,6 +44,12 @@ src/
 - Main-page cards are glass panels on a grid. The tilt island leans every card toward the centre of the screen; the active lens picks which corner leans forward.
 - Background shader: WebGL fragment shader, decorative only, respects `prefers-reduced-motion`, pauses when hidden, degrades to a flat color.
 
+## .agents
+
+Project-local agent skills, versioned with the repo.
+
+- `skills/blog-entry/` — interviews first, verifies the summary, then writes one entry into `src/content/blog` in the site's voice. Artifacts are cited inline; images sit next to the entry and are referenced relatively.
+
 ## docs
 
 Planning and source-of-truth content — not user-facing copy.
