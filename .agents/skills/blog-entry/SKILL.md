@@ -21,35 +21,91 @@ appears at step 5, after the user has confirmed the summary.
 - `src/data/profile.ts` (`lenses`) — the tag vocabulary that drives the notes
   filter.
 
-`docs/MANIFESTO.md` is a **style reference only**. Extract rules from it (see
-"Voice" below). Its text is never published: no quotation, no paraphrase, no
-lifted metaphors, no spoken-word line breaks, no attribution to it in the entry.
-
 ## Step 1 — interview the user
 
-Ask these as one numbered list in a single message, so the user can answer in
-one pass. Ask follow-ups only where an answer is vague or missing.
+Interview with the `ask_user` tool. **One question per call.** Never batch two
+questions in one message, never send a numbered list, and never ask a question
+whose answer you already have.
 
-1. What is this entry about, in one sentence?
-2. What was the non-obvious part — the thing that cost time, surprised you, or
-   changed your mind?
-3. What trade-off or bet did you make? What did you give up?
-4. What is the one concrete fact that makes it credible — a number, a test, a
-   release, a bug, a rollback?
-5. Which project id(s) does this belong to? (Offer the ids from
-   `src/data/projects.ts`.)
-6. How was the work produced — by hand, AI-assisted, agent-coded? (Only ask if
-   the entry will make a claim about the work; the answer is disclosed plainly
-   if it matters.)
-7. Anything the entry must **not** claim?
+For every question:
 
-Do not interview with leading questions and do not fill gaps with plausible
-detail. If the user does not have a concrete fact, the entry is shorter — not
-invented.
+- **Offer the priors as `options`.** Anything already known — from the
+  conversation, the project the user attached, `docs/INVENTORY.md`, or
+  `src/data/projects.ts` — becomes a short list of answers they can pick.
+  Options are a shortcut, not a cage.
+- **Always set `allow_free_text: true`.** The user must be able to reject every
+  option and say something else; that answer redirects the interview.
+- **Keep it neutral.** Don't put the answer you expect into the question or the
+  option wording.
+
+An entry is interesting when it contains a surprise, a cost, or a disagreement
+with the obvious. The interview's job is to find that — not to collect a summary
+of the work.
+
+### Start with the why
+
+The first call is always motivation: **why does this exist?** What prompted it —
+a frustration, a gap, a curiosity, something that should have worked and didn't?
+
+```
+question: "What made you start this?"
+options: ["A frustration with how it already worked", "Curiosity — I wanted to see if it would"]
+allow_free_text: true
+```
+
+- The why is the entry's spine: everything after it is chosen to serve it. Don't
+  move on until it is answered.
+- If the user opens somewhere else — a fact, a screenshot, a decision — take it,
+  then fold the why in next.
+
+### Then ask what makes it interesting
+
+Pick the questions whose answers would make the entry worth reading: the
+non-obvious part, the cost, the thing that changed. Choose two or three from
+this bank by what the motivation opened, and skip any that don't apply.
+
+- What did you expect, and what actually happened?
+- What did you try first that didn't work?
+- What was the moment you doubted it?
+- What constraint forced the design?
+- What would a peer push back on?
+- What did it cost — time, a feature, simplicity?
+- Where does it still not hold?
+- What did you decide against, and why?
+- What would you do differently now?
+- What is the smallest thing that proves it works?
+
+Ask one, read the answer, then choose the next. Prefer the answer that yields a
+specific claim; drop a question the moment its answer turns generic, and follow
+the answer that surprises you even if it wasn't on the list.
+
+### Then fall back to the defaults
+
+Only for the gaps the conversation has not filled:
+
+1. **Subject** — what is the entry about, in one sentence?
+2. **The trade-off** — what was given up, and what was the bet?
+3. **The concrete fact** — a number, a test, a release, a bug, a rollback.
+4. **Project ids** — options drawn from `src/data/projects.ts`.
+5. **Provenance** — by hand, AI-assisted, or agent-coded. Ask only if the entry
+   will make a claim about the work; if asked, the answer is disclosed plainly.
+6. **The boundary** — anything the entry must not claim?
+
+### Guardrails
+
+- **Don't lead.** Ask what happened, not "was it the audio session?" Offer
+  options that are genuinely different answers, not one right one.
+- **Don't fill gaps.** If a fact is missing, ask once more; if it still isn't
+  there, the entry is shorter — not invented.
+- **"No", "I don't know" and "none" are answers.** Record them, move on, and
+  write around the gap.
+- **The answers outrank these lists.** If a reply turns the entry toward
+  different ground, follow it and rebuild the remaining questions around it.
 
 ## Step 2 — ask about artifacts
 
-Ask explicitly, and treat "none" as a complete answer:
+Ask with one `ask_user` call — same mechanics as step 1: offered options, free
+text always allowed — and treat "none" as a complete answer.
 
 > Any citations from the work — a PR, issue, commit, release, doc or
 > benchmark — or screenshots, plots, recordings, or logs?
@@ -77,9 +133,10 @@ Integration rules:
 
 ## Step 3 — verify the summary
 
-Play back what you understood as 4–6 short bullets: subject, the hard part, the
-trade-off, the concrete fact, provenance, project ids, artifacts, tags,
-approximate length. Ask: "Is this right — anything to correct?"
+Play back what you understood as 4–6 short bullets, leading with the why: why
+it exists, the surprise or cost that makes it worth reading, the trade-off, the
+concrete fact, then provenance, project ids, artifacts, tags and approximate
+length. Ask: "Is this right — anything to correct?"
 
 Only write the file after the user confirms. If a correction lands, update the
 bullets and move on; do not re-interview.
@@ -125,7 +182,10 @@ projects: ["red-siren"]
 ---
 ```
 
-- `title`: sentence case, a phrase rather than a pun, no trailing full stop.
+- `title`: sentence case, no trailing full stop, and in the voice — a noun
+  phrase or a short proposition that names the idea rather than a dry description
+  of the work ("The ear, and its better instrument" over "Testing audio units
+  by eye"). Prefer the general over the literal; don't force a pun.
 - `date`: **today's date**, unquoted, `YYYY-MM-DD`. Get it from the system
   (`date +%F`), never from a neighbouring entry or the conversation date.
 - `summary`: one sentence, roughly 8–16 words, ending with a full stop. It is
@@ -143,55 +203,41 @@ when the entry really is three rules; otherwise prose.
 
 ## Voice
 
-These rules are distilled from `docs/MANIFESTO.md`. Apply them; quote none of
-it. Each rule is a **do**, then a **don't**. When a do and a don't conflict,
-the don't wins.
+Write in the manner of Aldous Huxley's essays: a poised, slightly ironic
+intelligence examining a small subject with precision, detachment, and
+understated pleasure. The style is the opposite of the clipped modern note —
+sentences are balanced and periodic rather than short, and the register is
+reflective rather than punchy.
 
-**Sentences.**
+- **Open with a general proposition.** State a small truth about the world
+  ("the ear is a noble instrument, yet it may be deceived"), then bring it down
+  to the particular project. Don't open on the project's name, a date, or a
+  summary of what was built.
+- **Build balanced, periodic sentences.** Subordinate clauses, semicolons,
+  parenthetical asides, apposition — one idea qualifying the next — rather than
+  a chain of full stops. A sentence may run long, but every clause must advance
+  or qualify the thought; cut the clause that only decorates.
+- **Observe from a little distance.** A wry, slightly amused detachment:
+  litotes ("not without difficulty", "scarcely obvious"), understatement, the
+  impersonal "one" and "we". Never the confessional "I"; the irony is at the
+  expense of the work or the author, never the reader.
+- **Precise vocabulary, no ornament.** Exact words, terms used correctly; a
+  literary or classical allusion is welcome when it lands lightly and
+  unannounced. No empty adjectives, no superlatives, no exclamation marks.
+- **Examine, don't assert.** Turn the subject over — what it does when it
+  behaves, what it does when it misbehaves, what it declines to claim. The
+  restraint is the point: left alone, an agent will state a louder claim than
+  the evidence carried, and the prose corrects for that.
+- **Disclose provenance as a fact.** Agent-coded, AI-assisted, or by hand —
+  stated plainly, without apology or boast, where the entry claims anything
+  about how the work was made.
+- **Close on a reflection.** The last sentence lifts the particular back to the
+  general — an aphorism, a quiet irony — rather than a recap. It restates the
+  opening idea, changed.
 
-1. **Lead with the claim.** Open on the thing itself; setup comes later or not
-   at all. Don't open on context, a date, or "Recently I …".
-2. **One idea per sentence.** Short, declarative, full stops instead of
-   comma-chains. A long sentence must be carrying more than one idea — and
-   earning it. Don't pile clauses.
-3. **Contrast once, at most.** Saying what it isn't before what it is sharpens
-   one claim. Don't make every paragraph a reversal, or the tic replaces the
-   thought.
-
-**Words.**
-
-4. **Verbs of direction, not production.** direct, research, design, evaluate,
-   decide, test, throw away, try again. Don't `leverage`, `utilize`, `seamless`,
-   `powerful`, `robust`, `unlock`.
-5. **Name the trade-off and take a side.** "The bet is …" beats "there are pros
-   and cons". One position per entry. Don't hedge both ways and call it
-   balance.
-6. **Concrete over confident.** A number, a test, a bug, a rollback beats an
-   adjective. Don't assert what the evidence won't carry.
-
-**Point of view.**
-
-7. **The work is the subject, not the author.** No first-person "I …"
-   narration; let the constraint, the project, or the decision carry the
-   sentence. Don't reach for "I found", "I realised", "I built".
-8. **Disclose provenance as a fact.** Agent-coded, AI-assisted, or by hand — a
-   plain label, not an apology and not a boast. Don't bury it, and don't make
-   it the headline.
-
-**Shape.**
-
-9. **One controlling image**, and it must carry a fact, not decorate one. Don't
-   stack metaphors.
-10. **End on a turn, not a summary.** The last line restates the opening idea
-    changed, as a claim — not a recap of the paragraphs above. Don't append a
-    lesson, a moral, or an authority you can't point to.
-
-**The manifesto is never published.** Reuse none of its phrasing, its
-rhetorical questions, or its line-broken rhythm — not even rearranged.
-
-Mechanics: em dashes sparingly; no exclamation marks; no emoji; no bold as
-emphasis (the prose styles carry no bold contract); backticks for code, file,
-crate and project names; sentence case in titles.
+Mechanics: semicolons and parentheses are tools, not tics; no emoji, no bold as
+emphasis, backticks for code, file, crate and project names, sentence case in
+titles.
 
 ## Step 6 — link the work
 
@@ -209,15 +255,14 @@ crate and project names; sentence case in titles.
    and frontmatter that violates the schema.
 2. Confirm in `dist/blog/<slug>/index.html` that the header lists the projects,
    and that any embedded image resolved to a base-prefixed `/_astro/...` path.
-3. Read it as a stranger: does the first sentence say what happened? Is there
-   one concrete fact? Does the last line earn its place? Cut a sentence if in
-   doubt.
-4. Confirm no text from `docs/MANIFESTO.md`, no invented numbers or claims, the
-   date is today, and at least one lens tag is present.
+3. Read it as a stranger: does the first sentence state a small general truth
+   that the entry then lands on? Is there one concrete fact? Does the last line
+   reflect rather than recap? Cut a sentence if in doubt.
+4. Confirm no invented numbers or claims, the date is today, and at least one
+   lens tag is present.
 
 ## Never
 
-- Never publish or paraphrase `docs/MANIFESTO.md`.
 - Never invent a fact, number, project id, or citation.
 - Never write a placeholder or mock entry, and never edit an existing entry to
   make room for a new one.
