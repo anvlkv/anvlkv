@@ -38,6 +38,13 @@ jobs:
           fi
           echo "SITE=https://${GITHUB_REPOSITORY_OWNER}.github.io" >> "$GITHUB_ENV"
 
+      # Refresh which projects are resting (no commit on any branch in over
+      # half a year) so the deployed page tells the truth about staleness.
+      - name: Check project staleness
+        run: npm run check:stale
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Install, build, and upload
         uses: withastro/action@v6
         with:

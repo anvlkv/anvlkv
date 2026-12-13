@@ -1,9 +1,15 @@
 ---
 import { profile } from '../data/profile';
+import { STATUS_ICON, STATUS_LEGEND } from '../lib/status';
 ---
 
 <footer class="site-footer">
   <p class="tagline">{profile.tagline}</p>
+  <ul class="legend" aria-label="Project activity">
+    {STATUS_LEGEND.map(({ status, label }) => (
+      <li><span class="status" data-status={status} aria-hidden="true">{STATUS_ICON[status]}</span>{label}</li>
+    ))}
+  </ul>
   <div class="footer-links">
     {profile.links.map((link) => (
       <a href={link.url}>{link.label}</a>

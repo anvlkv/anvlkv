@@ -7,8 +7,20 @@ import SiteFooter from '../components/SiteFooter.astro';
 import LensSwitch from '../components/LensSwitch.astro';
 import PostCard from '../components/PostCard.astro';
 import { profile, lenses, directions, PROVENANCE_LABEL } from '../data/profile';
+import { projects as activity, type ProjectActivity } from '../data/activity';
+import { STATUS_ICON, STATUS_LABEL } from '../lib/status';
 import { getPosts } from '../lib/blog';
 import { href } from '../lib/paths';
+
+// Sort order: active first, then idle, then stale — and within each band the
+// most recent commit first, so the deadest sink to the bottom of the lane.
+const TIER: Record<ProjectActivity['status'], number> = {
+  active: 0,
+  idle: 1,
+  stale: 2,
+};
+
+const activityByUrl = new Map(activity.map((p) => [p.url, p]));
 
 // One row of the recent grid: the newest entries only.
 const recent = (await getPosts()).slice(0, 3);
@@ -22,7 +34,7 @@ const blogHref = href('blog/');
   <SiteHeader heading current="home" />
 
   <main id="main" class="home">
-    <section class="intro card" data-tilt>
+    <section class="intro">
       {lenses.map((lens) => (
         <figure class="quote" data-lens={lens.id}>
           <blockquote>
@@ -54,40 +66,45 @@ const blogHref = href('blog/');
 
     <LensSwitch />
 
-    {directions.map((d) => (
-      <section class="direction card" aria-labelledby={`dir-${d.id}`} data-tilt>
-        <h2 id={`dir-${d.id}`}>{d.title}</h2>
+    {directions.map((d) => {
+      // Order each lane's cards by activity: what is alive leads, what is dead
+      // trails, and within a band the most recent commit comes first.
+      const cards = d.projects
+        .map((item) => ({ item, activity: activityByUrl.get(item.url) }))
+        .sort((a, b) => {
+          const ta = a.activity ? TIER[a.activity.status] : 0;
+          const tb = b.activity ? TIER[b.activity.status] : 0;
+          if (ta !== tb) return ta - tb;
+          return (a.activity?.days ?? 0) - (b.activity?.days ?? 0);
+        });
 
-        {lenses.map((lens) => (
-          <p class="summary" data-lens={lens.id}>{d.summary[lens.id]}</p>
-        ))}
+      return (
+        <section class="lane" aria-labelledby={`lane-${d.id}`}>
+          <h2 class="lane-title" id={`lane-${d.id}`}>{d.title}</h2>
 
-        <p class="anchor-line">
-          <a class="anchor" href={d.anchor.url}>{d.anchor.name}</a>
-          {d.anchor.provenance && <span class="tag">{PROVENANCE_LABEL[d.anchor.provenance]}</span>}
-          <span class="anchor-note">{d.anchor.note}</span>
-        </p>
+          {lenses.map((lens) => (
+            <p class="summary" data-lens={lens.id}>{d.summary[lens.id]}</p>
+          ))}
 
-        {d.own.length > 0 && (
-          <ul class="own">
-            {d.own.map((item) => (
-              <li>
-                <a href={item.url}>{item.name}</a>
-                {item.provenance && <span class="tag">{PROVENANCE_LABEL[item.provenance]}</span>}
+          <ul class="lane-track">
+            {cards.map(({ item, activity: a }) => (
+              <li class="lane-card card" data-tilt>
+                <a class="lane-name" href={item.url}>
+                  {a && (
+                    <span class="status" data-status={a.status} role="img" aria-label={STATUS_LABEL[a.status]}>
+                      {STATUS_ICON[a.status]}
+                    </span>
+                  )}
+                  {item.name}
+                </a>
                 <span class="note">{item.note}</span>
+                {item.provenance && <span class="tag">{PROVENANCE_LABEL[item.provenance]}</span>}
               </li>
             ))}
           </ul>
-        )}
-
-        {d.contributed.length > 0 && (
-          <p class="contributed">
-            <span class="contributed-label">Contributed to</span>
-            {d.contributed.map((ref) => <a href={ref.url}>{ref.name}</a>)}
-          </p>
-        )}
-      </section>
-    ))}
+        </section>
+      );
+    })}
   </main>
 
   <SiteFooter />

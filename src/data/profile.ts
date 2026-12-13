@@ -30,18 +30,11 @@ export interface Item {
   provenance?: Provenance;
 }
 
-/** An upstream repo he contributed to — named, not detailed. */
-export interface Ref {
-  name: string;
-  url: string;
-}
-
 export interface Direction {
   id: string;
   title: string;
-  anchor: Item;
-  own: Item[];
-  contributed: Ref[];
+  /** The lane's owned projects — each renders as a card. */
+  projects: Item[];
   /** Per-lens framing line — swaps when the perspective changes. */
   summary: Record<string, string>;
 }
@@ -73,7 +66,7 @@ export const lenses: Lens[] = [
 export const profile: Profile = {
   name: 'anvlkv',
   login: 'anvlkv',
-  bio: 'Enthusiast, experimenter, and open-source believer.',
+  bio: 'Software from idea to shared code — by hand and by agent.',
   quotes: {
     hiring: { text: '“Happiness is only real when shared.”', source: 'Christopher McCandless' },
     audio: { text: '“Where words fail, music speaks.”', source: 'Hans Christian Andersen' },
@@ -92,16 +85,13 @@ export const directions: Direction[] = [
   {
     id: 'audio',
     title: 'Audio / DSP',
-    anchor: { name: 'hey-listen', url: 'https://github.com/anvlkv/hey-listen', note: 'Tauri 2 · Solid · Rust · Astro', provenance: 'agent' },
-    own: [],
-    contributed: [
-      { name: 'libpd', url: 'https://github.com/libpd/libpd' },
-      { name: 'libpd-rs', url: 'https://github.com/alisomay/libpd-rs' },
-      { name: 'cpal', url: 'https://github.com/RustAudio/cpal' },
+    projects: [
+      { name: 'hey-listen', url: 'https://github.com/anvlkv/hey-listen', note: 'Tauri 2 · Solid · Rust · Astro', provenance: 'agent' },
+      { name: 'insta-fun', url: 'https://github.com/anvlkv/insta-fun', note: 'audible WAV snapshot tests', provenance: 'ai' },
     ],
     summary: {
       hiring: 'An audio workbench, tested end to end and shipped with CI.',
-      audio: 'Analysis and DSP tooling, plus fixes inside libpd.',
+      audio: 'Analysis and DSP tooling, plus snapshot-tested audio units.',
       rust: 'A Rust core with a Tauri/Solid interface.',
       product: 'A workbench people actually run.',
     },
@@ -109,55 +99,32 @@ export const directions: Direction[] = [
   {
     id: 'rust',
     title: 'Rust (systems)',
-    anchor: { name: 'insta-fun', url: 'https://github.com/anvlkv/insta-fun', note: 'audible WAV snapshot tests', provenance: 'ai' },
-    own: [
-      { name: 'u-num-it', url: 'https://github.com/anvlkv/u-num-it', note: 'typenum proc-macro', provenance: 'ai' },
+    projects: [
       { name: 'acknowledgements', url: 'https://github.com/anvlkv/acknowledgements', note: 'credits the people behind your deps', provenance: 'hand' },
-    ],
-    contributed: [
-      { name: 'bevy_life', url: 'https://github.com/ManevilleF/bevy_life' },
-      { name: 'crux', url: 'https://github.com/redbadger/crux' },
+      { name: 'u-num-it', url: 'https://github.com/anvlkv/u-num-it', note: 'typenum proc-macro', provenance: 'ai' },
     ],
     summary: {
-      hiring: 'Three published crates, each CI-tested.',
-      audio: 'Snapshot tests for FunDSP audio units.',
-      rust: 'Proc macros, snapshot tests, and a CLI.',
+      hiring: 'Two published crates, each CI-tested.',
+      audio: 'Crates the audio work is built on.',
+      rust: 'Proc macros and a CLI.',
       product: 'Tools other developers install.',
     },
   },
   {
     id: 'crossplatform',
     title: 'Cross-platform + UX',
-    anchor: { name: 'blockly-games-offline', url: 'https://github.com/anvlkv/blockly-games-offline', note: 'Tauri wrapper', provenance: 'hand' },
-    own: [
+    projects: [
+      { name: 'blockly-games-offline', url: 'https://github.com/anvlkv/blockly-games-offline', note: 'Tauri wrapper', provenance: 'hand' },
       { name: 'red-siren', url: 'https://github.com/anvlkv/red-siren', note: 'Crux core, native shells', provenance: 'hand' },
       { name: 'ya-ya', url: 'https://github.com/anvlkv/ya-ya', note: 'Firefox extension', provenance: 'hand' },
       { name: '1-new-message', url: 'https://github.com/anvlkv/1-new-message', note: 'VS Code extension', provenance: 'hand' },
       { name: 'MechanicalMonk', url: 'https://github.com/anvlkv/MechanicalMonk', note: 'watchOS app', provenance: 'hand' },
     ],
-    contributed: [],
     summary: {
       hiring: 'Desktop, editor, browser, watch — shipped surfaces.',
       audio: 'red-siren: a cross-platform chime on Crux.',
       rust: 'A Crux core with Android and iOS shells.',
       product: 'Offline-first, accessibility-first apps.',
-    },
-  },
-  {
-    id: 'opensource',
-    title: 'Open source',
-    anchor: { name: '29 PRs · 22 repos', url: 'https://github.com/anvlkv', note: '2016–2026' },
-    own: [],
-    contributed: [
-      { name: 'DefinitelyTyped', url: 'https://github.com/DefinitelyTyped/DefinitelyTyped' },
-      { name: 'getzola/themes', url: 'https://github.com/getzola/themes' },
-      { name: 'leptos-rs/book', url: 'https://github.com/leptos-rs/book' },
-    ],
-    summary: {
-      hiring: 'Merged PRs in libpd, crux, bevy_life.',
-      audio: 'libpd and cpal, upstream.',
-      rust: 'bevy_life, crux, leptos.',
-      product: 'Improves the tools others build on.',
     },
   },
 ];

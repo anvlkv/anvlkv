@@ -196,17 +196,7 @@ main {
 /* Home: a grid of glass panels. The hero and the recent row span it whole;
    the four directions settle into a two-by-two board. */
 .home {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(16px, 2.2vw, 28px);
-  align-content: start;
-}
-
-.home > .intro,
-.home > .recent,
-.home > .directions-head,
-.home > .lens-switch {
-  grid-column: 1 / -1;
+  display: block;
 }
 
 /* A pause before the project cards: a heading, one line, and a thin rule
@@ -231,9 +221,7 @@ main {
   font-size: 0.95rem;
 }
 
-/* The hero owns the space below the header. The inset is set here, on the
-   card itself, so nothing upstream (main's offset, the grid's gap) can take
-   the margin away. */
+/* The hero owns the space below the header — a bare block, no glass. */
 .intro {
   margin: clamp(48px, 9vh, 112px) 0 0;
 }
@@ -593,7 +581,7 @@ body:has(#lens-product:checked) [data-lens]:not([data-lens='product']) { display
    possible here; the incoming copy eases up into place instead, which reads as
    a re-focus rather than a cut. Reduced-motion drops the animation globally. */
 @media (prefers-reduced-motion: no-preference) {
-  .card [data-lens] {
+  [data-lens] {
     animation: lens-swap 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   }
 }
@@ -609,13 +597,15 @@ body:has(#lens-product:checked) [data-lens]:not([data-lens='product']) { display
   }
 }
 
-/* Directions -------------------------------------------------------------- */
-.direction {
-  margin: 0;
+/* Directions (lanes) ------------------------------------------------------- */
+/* Each direction is a horizontal lane: a title, one per-lens summary line,
+   then a row of project cards that scrolls like a shelf. */
+.lane {
+  margin-top: clamp(40px, 6vw, 72px);
 }
 
-.direction h2 {
-  margin: 0 0 clamp(16px, 2vw, 24px);
+.lane-title {
+  margin: 0 0 6px;
   font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.65rem);
   font-weight: 600;
   line-height: 1.2;
@@ -632,20 +622,6 @@ body:has(#lens-product:checked) [data-lens]:not([data-lens='product']) { display
   line-height: 1.6;
   letter-spacing: -0.005em;
   text-wrap: pretty;
-}
-
-.anchor-line {
-  margin: 0 0 20px;
-}
-
-.anchor {
-  font-weight: 600;
-}
-
-.anchor-note {
-  margin-left: 10px;
-  color: var(--muted);
-  font-size: 0.9rem;
 }
 
 /* Provenance tag: a quiet, legible label beside a project name. Muted text
@@ -668,42 +644,91 @@ body:has(#lens-product:checked) [data-lens]:not([data-lens='product']) { display
   vertical-align: 0.04em;
 }
 
-/* His own projects: one quiet column, air between rows. */
-.own {
-  display: grid;
-  gap: 12px;
+/* His own projects as cards: a wrapping row, so nothing is clipped and every
+   card keeps its glass edge. The shelf never scrolls sideways. */
+.lane-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(14px, 2vw, 24px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.own li {
-  font-size: 0.95rem;
-  line-height: 1.6;
+.lane-card {
+  display: flex;
+  flex: 0 1 240px;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 160px;
+  padding: clamp(16px, 2.2vw, 24px);
+  transition:
+    translate 180ms ease,
+    background-color 180ms ease;
+}
+
+.lane-card:hover,
+.lane-card:focus-within {
+  translate: 0 -2px;
+  background: color-mix(in srgb, var(--surface) 28%, transparent);
+}
+
+/* Stretch the name link over the whole card so the surface is clickable. */
+.lane-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.lane-name:hover {
+  text-decoration: underline;
+}
+
+.lane-name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.lane-card .note,
+.lane-card .tag {
+  margin-left: 0;
+}
+
+.lane-card .tag {
+  align-self: flex-start;
+}
+
+/* The activity glyph before each project name: ♼ worked on, ◐ resting, ☠ dead.
+   A dedicated symbol fallback chain keeps the glyph present on every platform,
+   and a size step up makes the signal read at a glance. */
+.status {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 1.2em;
+  line-height: 1;
+  vertical-align: -0.06em;
+  font-family:
+    'Apple Symbols',
+    'Segoe UI Symbol',
+    'Segoe UI Emoji',
+    'Noto Sans Symbols',
+    'Noto Sans Symbols 2',
+    'DejaVu Sans',
+    sans-serif;
+}
+
+.status[data-status='idle'],
+.status[data-status='stale'] {
+  color: var(--muted);
 }
 
 .note {
   margin-left: 8px;
   color: var(--muted);
   font-size: 0.9rem;
-}
-
-/* Upstream work is an aside, not a list of his: smaller, muted, one line.
-   Commas separate the linked repo names — no rule, no bullets. */
-.contributed {
-  margin: 18px 0 0;
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-
-.contributed-label {
-  margin-right: 6px;
-}
-
-.contributed a + a::before {
-  content: ', ';
 }
 
 /* Blog index -------------------------------------------------------------- */
@@ -946,6 +971,26 @@ body:has(#lens-product:checked) [data-lens]:not([data-lens='product']) { display
   color: var(--muted);
 }
 
+/* The activity legend, set just after the tagline that it annotates. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+/* Quiet in the footer: every glyph takes the muted text color. */
+.legend .status {
+  color: inherit;
+}
+
 .footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -989,7 +1034,6 @@ body:has(#lens-product:checked) [data-lens]:not([data-lens='product']) { display
 }
 
 @media (max-width: 860px) {
-  .home,
   .recent-grid,
   .post-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1013,15 +1057,15 @@ body:has(#lens-product:checked) [data-lens]:not([data-lens='product']) { display
     margin-block-start: clamp(28px, 6vh, 64px);
   }
 
-  .anchor-note,
   .note {
     display: block;
     margin-left: 0;
     margin-top: 4px;
   }
 
-  .own {
-    gap: 14px;
+  /* Cards shrink so two fit on a phone. */
+  .lane-card {
+    flex-basis: 180px;
   }
 
   /* Keep the frame switcher a compact, wrapping row near the top. */
