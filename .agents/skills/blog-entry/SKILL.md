@@ -6,8 +6,9 @@ description: Interview the user, then write one short blog entry into this site'
 # Writing a blog entry
 
 One entry per piece of work: a file in `src/content/blog/<slug>.md`, rendered at
-`/blog/<slug>/`. Curate, don't enumerate. This site's notes are 120–200 words,
-not articles.
+`/blog/<slug>/`. Curate, don't enumerate. These notes are short — roughly
+120–200 words is the target, but a little over is fine; don't clip a good
+sentence to hit a number, and don't pad.
 
 Work through the steps in order. Steps 1–3 are a conversation; the file only
 appears at step 5, after the user has confirmed the summary.
@@ -197,9 +198,10 @@ projects: ["red-siren"]
 - `draft: true` only if the user wants it written but unpublished; drafts never
   reach the build.
 
-**Body** — 120–200 words, three or four paragraphs, no headings, no
-introduction paragraph that restates the title. A three-item list is allowed
-when the entry really is three rules; otherwise prose.
+**Body** — around 120–200 words (an entry that lands at 210 for a necessary
+clause is fine), three or four paragraphs, no headings, no introduction
+paragraph that restates the title. A three-item list is allowed when the entry
+really is three rules; otherwise prose.
 
 ## Voice
 
