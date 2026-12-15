@@ -89,16 +89,14 @@ const blogHref = href('blog/');
           <ul class="lane-track">
             {cards.map(({ item, activity: a }) => (
               <li class="lane-card card" data-tilt>
-                <a class="lane-name" href={item.url}>
-                  {a && (
-                    <span class="status" data-status={a.status} role="img" aria-label={STATUS_LABEL[a.status]}>
-                      {STATUS_ICON[a.status]}
-                    </span>
-                  )}
-                  {item.name}
-                </a>
+                <a class="lane-name" href={item.url}>{item.name}</a>
                 <span class="note">{item.note}</span>
                 {item.provenance && <span class="tag">{PROVENANCE_LABEL[item.provenance]}</span>}
+                {a && (
+                  <span class="status" data-status={a.status} role="img" aria-label={STATUS_LABEL[a.status]}>
+                    {STATUS_ICON[a.status]}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

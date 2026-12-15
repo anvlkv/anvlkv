@@ -90,10 +90,10 @@ export const directions: Direction[] = [
       { name: 'insta-fun', url: 'https://github.com/anvlkv/insta-fun', note: 'audible WAV snapshot tests', provenance: 'ai' },
     ],
     summary: {
-      hiring: 'An audio workbench, tested end to end and shipped with CI.',
-      audio: 'Analysis and DSP tooling, plus snapshot-tested audio units.',
-      rust: 'A Rust core with a Tauri/Solid interface.',
-      product: 'A workbench people actually run.',
+      hiring: 'Tested, not hoped for.',
+      audio: 'The ear reports; the instrument should explain.',
+      rust: 'A core thin enough to hear through.',
+      product: 'If it cannot say what it heard, it has not listened.',
     },
   },
   {
@@ -104,10 +104,10 @@ export const directions: Direction[] = [
       { name: 'u-num-it', url: 'https://github.com/anvlkv/u-num-it', note: 'typenum proc-macro', provenance: 'ai' },
     ],
     summary: {
-      hiring: 'Two published crates, each CI-tested.',
-      audio: 'Crates the audio work is built on.',
-      rust: 'Proc macros and a CLI.',
-      product: 'Tools other developers install.',
+      hiring: 'Installable evidence.',
+      audio: 'Sound kept on the record.',
+      rust: 'Every shortcut moves the cost.',
+      product: 'Gratitude, made readable.',
     },
   },
   {
@@ -121,10 +121,10 @@ export const directions: Direction[] = [
       { name: 'MechanicalMonk', url: 'https://github.com/anvlkv/MechanicalMonk', note: 'watchOS app', provenance: 'hand' },
     ],
     summary: {
-      hiring: 'Desktop, editor, browser, watch — shipped surfaces.',
-      audio: 'red-siren: a cross-platform chime on Crux.',
-      rust: 'A Crux core with Android and iOS shells.',
-      product: 'Offline-first, accessibility-first apps.',
+      hiring: 'Reach the moment it was made for.',
+      audio: 'A chime cut from noise.',
+      rust: 'One core, two shells, one tax.',
+      product: 'The device decides what the app can be.',
     },
   },
 ];

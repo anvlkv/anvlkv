@@ -5,6 +5,7 @@ import BackgroundShader from '../../components/islands/BackgroundShader.tsx';
 import CardTilt from '../../components/islands/CardTilt.tsx';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
 import { profile } from '../../data/profile';
 import { resolveProjects } from '../../data/projects';
 import { formatDate, getPosts } from '../../lib/blog';
@@ -18,9 +19,19 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const projects = resolveProjects(post.data.projects);
-const recent = (await getPosts())
+const all = await getPosts();
+const recent = all
   .filter((entry) => entry.id !== post.id)
   .slice(0, 4);
+
+// Other notes on the same project: any other entry that names one of this
+// entry's projects in frontmatter, or links to it, newest first.
+const projectIds = new Set(post.data.projects);
+const talksAbout = (entry: (typeof all)[number], id: string) =>
+  entry.data.projects.includes(id) || entry.body?.includes(`anvlkv/${id}`) || entry.body?.includes(`anvlkv.github.io/${id}`);
+const related = all
+  .filter((entry) => entry.id !== post.id && [...projectIds].some((id) => talksAbout(entry, id)))
+  .slice(0, 3);
 ---
 
 <BaseLayout title={`${post.data.title} · ${profile.name}`} description={post.data.summary}>
@@ -32,7 +43,7 @@ const recent = (await getPosts())
   <main id="main" class="post-main">
     <a class="back" href={href('blog/')}>← All notes</a>
 
-    <article class="card post">
+    <article class="post">
       <header class="post-head">
         <h1>{post.data.title}</h1>
 
@@ -65,7 +76,33 @@ const recent = (await getPosts())
       </div>
     </article>
 
-    <aside class="post-aside" aria-labelledby="recent-notes-title">
+    {(projects.length > 0 || related.length > 0) && (
+      <section class="post-after" aria-label="Project">
+        <ul class="post-lane">
+          {projects.map((project) => (
+            <li class="post-lane-card">
+              <ProjectCard project={project} level={2} />
+            </li>
+          ))}
+
+          {related.length > 0 && (
+            <li class="post-lane-more">
+              <h2 class="post-lane-label">More on this project</h2>
+              <ul class="related-notes">
+                {related.map((entry) => (
+                  <li>
+                    <a href={href(`blog/${entry.id}/`)}>{entry.data.title}</a>
+                    <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          )}
+        </ul>
+      </section>
+    )}
+
+    <aside class="post-more" aria-labelledby="recent-notes-title">
       <div class="section-head">
         <h2 id="recent-notes-title">Recent notes</h2>
         <a class="section-more" href={href('blog/')}>All entries</a>

@@ -12,8 +12,8 @@ const entryModules = import.meta.glob('/src/content/blog/**/*.md');
 /** Published entries, newest first. Drafts never reach the build. */
 export async function getPosts(): Promise<Post[]> {
   if (Object.keys(entryModules).length === 0) return [];
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  const posts: Post[] = await getCollection('blog', ({ data }: Post) => !data.draft);
+  return posts.sort((a: Post, b: Post) => b.data.date.getTime() - a.data.date.getTime());
 }
 
 const dateFormat = new Intl.DateTimeFormat('en', {

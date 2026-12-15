@@ -1,0 +1,33 @@
+---
+import type { Project } from '../data/projects';
+import { projects as activity } from '../data/activity';
+import { STATUS_ICON, STATUS_LABEL } from '../lib/status';
+
+interface Props {
+  project: Project;
+  /** Heading level in the surrounding outline. */
+  level?: 2 | 3;
+}
+
+const { project, level = 3 } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+const activityByUrl = new Map(activity.map((p) => [p.url, p]));
+const status = activityByUrl.get(project.url);
+// Just the owner/repo path: the domain is noise on a card that is itself the link.
+const path = project.url.replace(/^https?:\/\/[^/]+\//, '');
+---
+
+<article class="card project-card" data-tilt>
+  <a class="project-card-link" href={project.url} title={project.url}>
+    <Heading class="project-card-name">{project.name}</Heading>
+    <span class="project-card-path">
+      <span class="project-card-arrow" aria-hidden="true">↗</span>
+      {path}
+    </span>
+  </a>
+  {status && (
+    <span class="status" data-status={status.status} role="img" aria-label={STATUS_LABEL[status.status]}>
+      {STATUS_ICON[status.status]}
+    </span>
+  )}
+</article>
